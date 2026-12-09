@@ -132,112 +132,120 @@ with st.expander("🧭 明日の気象合致度ランキング（重要度・タ
         except Exception:
             pass
 
+    @st.cache_data(ttl=1800, show_spinner=False)
+    def fetch_stock_news(q_name):
+        try:
+            import urllib.parse, feedparser
+            q = urllib.parse.quote(f"{q_name} 株")
+            url = f"https://google.com{q}{amp}hl=ja{amp}gl=JP{amp}ceid=JP:ja"
+            feed = feedparser.parse(url)
+            titles = [e.title.split(" - ")[0] for e in feed.entries[:2]]
+            return " ／ ".join(titles) if titles else ""
+        except Exception:
+            return ""
+
+    def calc_scores(sub_df):
+        rows = []
+        for _, row in sub_df.iterrows():
+            name = str(row["名称"])
+            code_clean = str(row["コード"]).replace(".T", "")
+            w_chg = float(row["先週比(%)"])
+            d_chg = float(row["昨日比(%)"])
+            score = 50.0
+            reasons = []
+            score += max(min(w_chg * 2.5, 25), -25)
+            score += max(min(d_chg * 2.0, 15), -15)
+            if w_chg >= 3.0:
+                reasons.append(f"資金流入強(週{w_chg:+.1f}%)")
+            elif w_chg <= -2.0:
+                reasons.append(f"資金流出(週{w_chg:+.1f}%)")
+            if v_val >= 3.0:
+                if any(k in name for k in ["医薬品", "食品", "情報通信", "電力", "防衛", "通信", "鉄道"]):
+                    score += 15; reasons.append("警戒風下の避難先")
+                elif any(k in name for k in ["半導体", "暗号資産", "小売", "不動産", "宇宙"]):
+                    score -= 12; reasons.append("VIXY急騰の逆風")
+            if any(k in name for k in ["半導体", "電機", "電線"]):
+                if s_val >= 1.0:
+                    score += 15; reasons.append(f"SOXX追い風({s_val:+.1f}%)")
+                elif s_val <= -1.0:
+                    score -= 18; reasons.append(f"SOXX急落の逆風({s_val:+.1f}%)")
+            if fx_val >= 155.0 and any(k in name for k in ["自動車", "商社", "電機", "防衛", "機械"]):
+                score += 10; reasons.append("円安メリット")
+            elif 0 < fx_val <= 145.0 and any(k in name for k in ["小売", "運輸", "食品", "電力", "紙パ"]):
+                score += 10; reasons.append("円高メリット")
+            short_name = name.split("】")[-1]
+            if short_name in whale_text:
+                score += 12; reasons.append("大口海流プラス")
+            if code_clean in hot_codes:
+                score += 12; reasons.append("ランキング熱気圏内")
+            score = int(round(max(min(score, 99), 1)))
+            rank_label = "★★★ 最重要" if score >= 75 else ("★★☆ 注目" if score >= 62 else ("★☆☆ 中立" if score >= 45 else "⚠️ 警戒"))
+            if w_chg >= 12.0 or d_chg >= 7.0:
+                timing_label = "🚨 もう遅い・天井警戒"
+            elif w_chg >= 8.0 or d_chg >= 5.0:
+                timing_label = "🔥 かなり過熱・利確注意"
+            elif 4.0 <= w_chg < 8.0 and d_chg > 0:
+                timing_label = "🚀 まだ間に合う・波乗り中"
+            elif 1.5 <= w_chg < 4.0 and d_chg >= -0.5:
+                timing_label = "🟢 ちょうどいい・上昇初期"
+            elif w_chg >= 2.5 and d_chg <= -0.5:
+                timing_label = "🔄 一服中・再出発待ち"
+            elif -1.0 <= w_chg < 1.5 and score >= 60:
+                timing_label = "🌱 まだ早い・発射待ち"
+            else:
+                timing_label = "❄️ まだ触らない・下降中"
+            base_r = "・".join(reasons[:2]) if reasons else "特段の悪材料なし"
+            if d_chg >= 5.0 and score < 45:
+                memo = f"今日は {d_chg:+.2f}% と急騰して終わったけれど、その後の外部悪化（{"・".join(reasons)}）が直撃！明日の朝は一転して利益確定売りが降ってくる反落警戒が高い場面。"
+            elif timing_label == "🟢 ちょうどいい・上昇初期":
+                memo = f"【上昇初期】資金が入り始めた初動（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。高値掴みになりにくく、伸びたときの値幅が大きい。外れても傷が浅いのが魅力。（要因：{base_r}）"
+            elif timing_label == "🚀 まだ間に合う・波乗り中":
+                memo = f"【波乗り中】すでに強い上昇トレンドが確立（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。流れに素直に乗れるためそのまま伸びる確率が高い王道パターン。（要因：{base_r}）"
+            elif w_chg >= 12.0 or d_chg >= 7.0:
+                memo = f"すでに週間 {w_chg:+.1f}%（昨日比 {d_chg:+.1f}%）と急騰済みでかなり過熱。今から新規で飛びつくには高値掴みリスクが高い状態。"
+            elif -1.0 <= w_chg < 2.5 and score >= 60:
+                memo = f"株価はまだ横ばい圏（週{w_chg:+.1f}%）だが、{base_r}の追い風が揃い始めた入り口。発射前の先回り候補。"
+            elif w_chg <= -3.0 and score < 45:
+                memo = f"週間 {w_chg:+.1f}% と資金流出が続いており、さらに{base_r}の逆風。明確な底打ちサインが出るまで手出し無用。"
+            else:
+                memo = f"週間 {w_chg:+.1f}% / 昨日比 {d_chg:+.1f}%。{base_r}。寄り付き後の値動きを見て方向感を確認したい場面。"
+            rows.append({"重要度": rank_label, "タイミング": timing_label, "合致スコア": score, "対象銘柄・業種": f"{name} ({row["コード"]})", "検索名": short_name, "コード": row["コード"], "終値(円)": f"{float(row["現在値"]):,.0f}円", "昨日比(%)": d_chg, "先週比(%)": w_chg, "明日の作戦メモ": memo})
+        return pd.DataFrame(rows).sort_values("合致スコア", ascending=False)
+
     targets_df = day_df[day_df["カテゴリ"].isin(["業種ETF"]) | day_df["カテゴリ"].str.startswith("テーマ")].copy()
-    scored_rows = []
-    for _, row in targets_df.iterrows():
-        name = str(row["名称"])
-        code_clean = str(row["コード"]).replace(".T", "")
-        w_chg = float(row["先週比(%)"])
-        d_chg = float(row["昨日比(%)"])
-        score = 50.0
-        reasons = []
-
-        score += max(min(w_chg * 2.5, 25), -25)
-        score += max(min(d_chg * 2.0, 15), -15)
-        if w_chg >= 3.0:
-            reasons.append(f"資金流入強(週{w_chg:+.1f}%)")
-        elif w_chg <= -2.0:
-            reasons.append(f"資金流出(週{w_chg:+.1f}%)")
-
-        if v_val >= 3.0:
-            if any(k in name for k in ["医薬品", "食品", "情報通信", "電力", "防衛", "通信", "鉄道"]):
-                score += 15
-                reasons.append("警戒風下の避難先")
-            elif any(k in name for k in ["半導体", "暗号資産", "小売", "不動産", "宇宙"]):
-                score -= 12
-                reasons.append("VIXY急騰の逆風")
-
-        if any(k in name for k in ["半導体", "電機", "電線"]):
-            if s_val >= 1.0:
-                score += 15
-                reasons.append(f"SOXX追い風({s_val:+.1f}%)")
-            elif s_val <= -1.0:
-                score -= 18
-                reasons.append(f"SOXX急落の逆風({s_val:+.1f}%)")
-
-        if fx_val >= 155.0 and any(k in name for k in ["自動車", "商社", "電機", "防衛", "機械"]):
-            score += 10
-            reasons.append("円安メリット")
-        elif 0 < fx_val <= 145.0 and any(k in name for k in ["小売", "運輸", "食品", "電力", "紙パ"]):
-            score += 10
-            reasons.append("円高メリット")
-
-        short_name = name.split("】")[-1]
-        if short_name in whale_text:
-            score += 12
-            reasons.append("大口海流プラス")
-        if code_clean in hot_codes:
-            score += 12
-            reasons.append("ランキング熱気圏内")
-
-        score = int(round(max(min(score, 99), 1)))
-        if score >= 75:
-            rank_label = "★★★ 最重要"
-        elif score >= 62:
-            rank_label = "★★☆ 注目"
-        elif score >= 45:
-            rank_label = "★☆☆ 中立"
-        else:
-            rank_label = "⚠️ 警戒"
-
-        if w_chg >= 12.0 or d_chg >= 7.0:
-            timing_label = "🚨 もう遅い・天井警戒"
-        elif w_chg >= 8.0 or d_chg >= 5.0:
-            timing_label = "🔥 かなり過熱・利確注意"
-        elif 4.0 <= w_chg < 8.0 and d_chg > 0:
-            timing_label = "🚀 まだ間に合う・波乗り中"
-        elif 1.5 <= w_chg < 4.0 and d_chg >= -0.5:
-            timing_label = "🟢 ちょうどいい・上昇初期"
-        elif w_chg >= 2.5 and d_chg <= -0.5:
-            timing_label = "🔄 一服中・再出発待ち"
-        elif -1.0 <= w_chg < 1.5 and score >= 60:
-            timing_label = "🌱 まだ早い・発射待ち"
-        else:
-            timing_label = "❄️ まだ触らない・下降中"
-
-        # 人間が読んで一発でわかる「明日の作戦メモ」自動生成
-        memo_parts = []
-        base_r = "・".join(reasons[:2]) if reasons else "特段の悪材料なし"
-        if d_chg >= 5.0 and score < 45:
-            memo_parts.append(f"今日は {d_chg:+.2f}% と急騰して終わったけれど、その後の外部悪化（{"・".join(reasons)}）が直撃！明日の朝は一転して利益確定売りが降ってくる反落警戒が高い場面。")
-        elif timing_label == "🟢 ちょうどいい・上昇初期":
-            memo_parts.append(f"【上昇初期】資金が入り始めた初動（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。高値掴みになりにくく、伸びたときの値幅が大きい。外れても傷が浅いのが魅力。（要因：{base_r}）")
-        elif timing_label == "🚀 まだ間に合う・波乗り中":
-            memo_parts.append(f"【波乗り中】すでに強い上昇トレンドが確立（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。流れに素直に乗れるためそのまま伸びる確率が高い王道パターン。（要因：{base_r}）")
-        elif w_chg >= 12.0 or d_chg >= 7.0:
-            memo_parts.append(f"すでに週間 {w_chg:+.1f}%（昨日比 {d_chg:+.1f}%）と急騰済みでかなり過熱。今から新規で飛びつくには高値掴みリスクが高い状態。")
-        elif -1.0 <= w_chg < 2.5 and score >= 60:
-            memo_parts.append(f"株価はまだ横ばい圏（週{w_chg:+.1f}%）だが、{base_r}の追い風が揃い始めた入り口。発射前の先回り候補。")
-        elif w_chg <= -3.0 and score < 45:
-            memo_parts.append(f"週間 {w_chg:+.1f}% と資金流出が続いており、さらに{base_r}の逆風。明確な底打ちサインが出るまで手出し無用。")
-        else:
-            memo_parts.append(f"週間 {w_chg:+.1f}% / 昨日比 {d_chg:+.1f}%。{base_r}。寄り付き後の値動きを見て方向感を確認したい場面。")
-        memo_text = "".join(memo_parts)
-
-        scored_rows.append({
-            "重要度": rank_label,
-            "タイミング": timing_label,
-            "合致スコア": score,
-            "対象銘柄・業種": f"{name} ({row['コード']})",
-            "終値(円)": f"{float(row['現在値']):,.0f}円",
-            "昨日比(%)": d_chg,
-            "先週比(%)": w_chg,
-            "明日の作戦メモ": memo_text,
-        })
-
-    rank_df = pd.DataFrame(scored_rows).sort_values("合致スコア", ascending=False)
+    rank_df = calc_scores(targets_df)
     top10 = rank_df.head(10).copy()
     bot10 = rank_df.tail(10).sort_values("合致スコア", ascending=True).copy()
+    for idx_r, r_item in top10.iterrows():
+        nw = fetch_stock_news(r_item["検索名"])
+        if nw:
+            top10.at[idx_r, "明日の作戦メモ"] += f"{lt}br{gt}{lt}span style="color:#0f766e;font-size:12px;"{gt}📰 最新ニュース材料：{nw}{lt}/span{gt}"
+    for idx_r, r_item in bot10.iterrows():
+        nw = fetch_stock_news(r_item["検索名"])
+        if nw:
+            bot10.at[idx_r, "明日の作戦メモ"] += f"{lt}br{gt}{lt}span style="color:#991b1b;font-size:12px;"{gt}📰 最新ニュース材料：{nw}{lt}/span{gt}"
+
+    all_dates_sorted = sorted(df["日付"].unique())
+    if selected_date in all_dates_sorted and all_dates_sorted.index(selected_date) > 0:
+        prev_d = all_dates_sorted[all_dates_sorted.index(selected_date) - 1]
+        prev_df = df[df["日付"] == prev_d]
+        prev_targets = prev_df[prev_df["カテゴリ"].isin(["業種ETF"]) | prev_df["カテゴリ"].str.startswith("テーマ")].copy()
+        if not prev_targets.empty:
+            prev_top10 = calc_scores(prev_targets).head(10)
+            today_map = dict(zip(day_df["コード"], day_df["昨日比(%)"]))
+            hits = []
+            for _, pr in prev_top10.iterrows():
+                c = pr["コード"]
+                if c in today_map:
+                    hits.append((pr["対象銘柄・業種"], float(today_map[c])))
+            if hits:
+                avg_ret = sum(x[1] for x in hits) / len(hits)
+                win_cnt = sum(1 for x in hits if x[1] > 0)
+                best_item = max(hits, key=lambda x: x[1])
+                with st.expander(f"🎯 【答え合わせ】前回（{prev_d}）のTOP10は今日どうなった？ → 平均 {avg_ret:+.2f}%（勝率 {win_cnt}/{len(hits)}勝）", expanded=False):
+                    st.write(f"🏆 最も伸びた銘柄：**{best_item[0]}（{best_item[1]:+.2f}%）** ／ TOP10平均騰落率：**{avg_ret:+.2f}%**")
+                    st.dataframe(pd.DataFrame(hits, columns=["前回TOP10銘柄", "本日の騰落率(%)"]), width="stretch", hide_index=True)
+
     def render_2row_table(df_sub, accent_bg):
         css='<style>.kw-acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;padding:8px 10px;font-size:13px;border-bottom:1px solid #e2e8f0;transition:background .15s;}.kw-acc summary::-webkit-details-marker{display:none;}.kw-acc summary:hover{background:#f8fafc;}.kw-acc[open] summary{border-bottom:none;background:#f8fafc;}.kw-memo{padding:10px 14px;font-size:14px;color:#1e293b;line-height:1.65;font-weight:500;border-bottom:1px solid #cbd5e1;}</style>'
         hdr='<div style="display:flex;padding:6px 10px;font-size:12px;font-weight:bold;color:#334155;background:#f1f5f9;border-bottom:2px solid #cbd5e1;"><div style="width:13%;">重要度</div><div style="width:24%;">タイミング</div><div style="width:8%;text-align:right;">スコア</div><div style="width:25%;padding-left:10px;">対象銘柄・業種</div><div style="width:10%;text-align:right;">終値</div><div style="width:10%;text-align:right;">昨日比</div><div style="width:10%;text-align:right;">先週比</div></div>'
