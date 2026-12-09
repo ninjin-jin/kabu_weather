@@ -194,3 +194,8 @@
 - 既存予測ロジック（`app/prod_prob_eval.py`）や日次バッチには手を触れず、外側から日次記録・20営業日後照合・異常検知を行う `app/prod_monitor.py` を新規作成（変更前バックアップ `backups/prod_monitor_before_agg_20261209.py` 保全）。
 - 評価済みデータ（20営業日経過後）のみを対象に、予測日ベース（`overall`・`YYYY-MM` 月次・`YYYY` 年次）で TP/FP/FN/TN、的中率（Precision）、見逃し率（FNR）、誤警戒率（FDR）、再現率（Recall）および母数・評価不能フラグ・サンプル不足注意を出力。
 - 合成データ手計算照合・分母0（null処理）・未評価除外・期間合計一致・冪等性・本番JSON互換性の全6項目テスト（`ALL_6_TESTS_PASS`）および初回稼働（2026-12-09、status: OK）を確認。
+
+## [2026-12-09 17:48] Step 3完了 日次推論・監視パイプライン統合（app/run_daily_prob_monitor.py・auto_run.bat・観測スタート.bat）
+- タスクスケジューラ `\KabuWeatherDaily`（毎日16:30実行 `app/auto_run.bat`）および手動起動 `観測スタート.bat` を調査し、変更前バックアップ（`backups/auto_run_before_monitor_20261209.bat`, `backups/observe_start_before_monitor_20261209.bat`）を保全した上で統合ランナー `app/run_daily_prob_monitor.py` を連携。
+- `prod_prob_eval.py` 正常終了（rc=0）時のみ `prod_monitor.py` を実行、失敗時は終了コードを引き継いで即異常終了。`--monitor-only` による監視単独復旧と構造化実行ログ（`data/external/prod_pipeline_run.log`）を実装。
+- 正常系・予測失敗時スキップ・監視失敗時異常終了・同一日再実行重複なし・監視単独復旧・220銘柄整合の全7項目テスト（`ALL_7_PIPELINE_TESTS_PASS`）に合格。
