@@ -83,11 +83,13 @@ def c_jp(val):
 nk_col=c_jp(nk_chg)
 s_col=c_jp(s_val)
 v_col="#2563eb" if v_val.__ge__(3.0) else "#dc2626"
-v_txt="⚠️ 警戒風" if v_val.__ge__(3.0) else "☀️ 穏やか"
+v_txt=f"⚠️ 警戒風（不安指数 {v_val:+.2f}%急上昇）" if v_val.__ge__(3.0) else f"☀️ 穏やか（不安指数 {v_val:+.2f}%低下）"
 top_s_txt=f"{sectors.iloc[0][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),"" )} ({sectors.iloc[0][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
 bot_s_txt=f"{sectors.iloc[-1][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),"" )} ({sectors.iloc[-1][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
-h_col1,h_col2=st.columns([4,1])
-with h_col2:
+m_c1,m_c2=st.columns([4.2,1])
+with m_c1:
+    st.markdown(f"""<div style="font-size:12px;color:#374151;padding-top:8px;">📅 発行日：<b>{selected_date}</b> ｜ {db_mode}（全{len(dates):,}日収録） ｜ 日本株 気象観測・市場分析紙</div>""",unsafe_allow_html=True)
+with m_c2:
     if st.button("🔄 最新データを観測",type="primary",width="stretch",key="top_obs_btn"):
         pbar=st.progress(0,text="0% - 観測準備中...")
         try:
@@ -103,9 +105,8 @@ with h_col2:
         except Exception as e:
             st.error(f"更新エラー: {e}")
         st.rerun()
-with h_col1:
-    st.markdown(f"""<div class=np-mast><div class=np-meta><span>発行日：{selected_date} ｜ {db_mode}（全{len(dates):,}日収録）</span><span>日本株 気象観測・市場分析紙</span></div><div class=np-title>日本株 気象観測新聞</div><div class=np-sub>KABU WEATHER DAILY ― 市場の風向き・資金循環・過去20年検証</div></div>""",unsafe_allow_html=True)
-st.markdown(f"""<div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #111827;border-bottom:2px solid #111827;background:#ffffff;margin-bottom:12px;font-size:13px;"><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">日経平均株価</div><div style="font-size:16px;font-weight:900;color:{nk_col};">{nk_val:,.0f}円 ({nk_chg:+.2f}%)</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">米半導体(SOXX) / 為替</div><div style="font-size:16px;font-weight:900;color:{s_col};">{s_val:+.2f}% / {fx_val:.2f}円</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">全体地合い (VIXY)</div><div style="font-size:16px;font-weight:900;color:{v_col};">{v_txt} ({v_val:+.2f}%)</div></div><div style="padding:8px 10px;"><div style="font-size:11px;color:#4b5563;font-weight:700;">業種トップ / ワースト</div><div style="font-size:13px;font-weight:800;"><span style="color:#dc2626;">▲{top_s_txt}</span> / <span style="color:#2563eb;">▼{bot_s_txt}</span></div></div></div>""",unsafe_allow_html=True)
+st.markdown(f"""<div class=np-mast style="margin-top:4px;"><div class=np-title>日本株 気象観測新聞</div><div class=np-sub>KABU WEATHER DAILY ― 市場の風向き・資金循環・過去20年検証</div></div>""",unsafe_allow_html=True)
+st.markdown(f"""<div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #111827;border-bottom:2px solid #111827;background:#ffffff;margin-bottom:12px;font-size:13px;"><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">日経平均株価</div><div style="font-size:16px;font-weight:900;color:{nk_col};">{nk_val:,.0f}円 ({nk_chg:+.2f}%)</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">米国半導体・為替</div><div style="font-size:16px;font-weight:900;color:{s_col};">米半導体 {s_val:+.2f}% ／ {fx_val:.2f}円</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">市場の不安度（恐怖指数）</div><div style="font-size:14px;font-weight:900;color:{v_col};">{v_txt}</div></div><div style="padding:8px 10px;"><div style="font-size:11px;color:#4b5563;font-weight:700;">業種トップ / ワースト</div><div style="font-size:13px;font-weight:800;"><span style="color:#dc2626;">▲{top_s_txt}</span> / <span style="color:#2563eb;">▼{bot_s_txt}</span></div></div></div>""",unsafe_allow_html=True)
 whale_plus=[]
 try:
     wdf=whale_sensor.get_whale_status()
@@ -260,7 +261,7 @@ with p_m1:
     top_s_name=sectors.iloc[0]["名称"] if not sectors.empty else "主力業種"
     top_s_w=float(sectors.iloc[0]["先週比(%)"]) if not sectors.empty else 0.0
     lead_h=f"米半導体{s_val:+.2f}%、日本ハイテクに{wind_dir} ― 資金は『{top_s_name}』へ集中"
-    lead_b=f"外部環境では米国半導体指数（SOXX）が昨日比{s_val:+.2f}%、ドル円は{fx_val:.2f}円で推移。個別銘柄では『{top_t_name}』が先週比{top_t_w:+.2f}%と最も強い資金流入を集め、業種別では『{top_s_name}』（先週比{top_s_w:+.2f}%）が相場を牽引している。"
+    lead_b=f"外部環境では米国半導体株指数が昨日比{s_val:+.2f}%、ドル円は{fx_val:.2f}円で推移。個別銘柄では『{top_t_name}』が先週比{top_t_w:+.2f}%と最も強い資金流入を集め、業種別では『{top_s_name}』（先週比{top_s_w:+.2f}%）が相場を牽引している。"
     st.markdown(f"""<div class=np-lead><div class=np-lead-h>【一面トップ】{lead_h}</div><div class=np-lead-b>{lead_b}</div></div>""",unsafe_allow_html=True)
     np_sec("一面・注目株","追い風・重要度 TOP10（タップで作戦記事を展開）")
     render_2row_table(top10,"#fef2f2")
@@ -271,13 +272,17 @@ with p_m1:
         ndf=pd.read_csv(NEWS_PATH)
         day_news=ndf[ndf["日付"]==selected_date]
         if not day_news.empty:
-            nc1,nc2,nc3=st.columns(3)
-            for idx,cat in enumerate(["🏦 日銀・金利","🎙️ 要人発言","🛡️ 防衛・国策"]):
-                with [nc1,nc2,nc3][idx]:
+            nc_list=st.columns(4)
+            for idx,cat in enumerate(["🇺🇸 米国株・海外市況","🏦 日銀・金利","🎙️ 要人発言","🛡️ 防衛・国策"]):
+                with nc_list[idx]:
                     st.markdown(f"**{cat}**")
                     for _,r in day_news[day_news["カテゴリ"]==cat].head(3).iterrows():
                         st.markdown(f"・[{r[chr(12479)+chr(12452)+chr(12488)+chr(12523)]}]({r[chr(12522)+chr(12531)+chr(12463)]})")
 with p_m2:
+    np_sec("市況面・内外指数","日米主要株価指数・為替・外部環境一覧（最新観測値）")
+    m_disp=day_df[day_df["カテゴリ"]=="天気(外部)"][["名称","現在値","昨日比(%)","先週比(%)"]].copy()
+    if not m_disp.empty:
+        st.dataframe(m_disp.style.map(lambda v:"color: #dc2626; font-weight: bold;" if isinstance(v,(int,float)) and v.__gt__(0) else ("color: #2563eb; font-weight: bold;" if isinstance(v,(int,float)) and v.__lt__(0) else ""),subset=["昨日比(%)","先週比(%)"]).format({"昨日比(%)":"{:+,.2f}%","先週比(%)":"{:+,.2f}%"}),width="stretch",hide_index=True)
     np_sec("市況面・図表","業種ETF ＆ 注目上位・下位銘柄の騰落比較グラフ")
     top_bot_themes=pd.concat([themes.head(15),themes.tail(15)]).drop_duplicates()
     chart_df=pd.concat([sectors,top_bot_themes]).sort_values("先週比(%)",ascending=False).set_index("名称")[["先週比(%)","昨日比(%)"]]
@@ -419,8 +424,8 @@ with p_m5:
         ndf=pd.read_csv(NEWS_PATH)
         day_news=ndf[ndf["日付"]==selected_date]
         if not day_news.empty:
-            ncols=st.columns(3)
-            for idx,cat in enumerate(["🏦 日銀・金利","🎙️ 要人発言","🛡️ 防衛・国策"]):
+            ncols=st.columns(4)
+            for idx,cat in enumerate(["🇺🇸 米国株・海外市況","🏦 日銀・金利","🎙️ 要人発言","🛡️ 防衛・国策"]):
                 with ncols[idx]:
                     st.markdown(f"**{cat}**")
                     for _,r in day_news[day_news["カテゴリ"]==cat].iterrows():
