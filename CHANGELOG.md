@@ -199,3 +199,7 @@
 - タスクスケジューラ `\KabuWeatherDaily`（毎日16:30実行 `app/auto_run.bat`）および手動起動 `観測スタート.bat` を調査し、変更前バックアップ（`backups/auto_run_before_monitor_20261209.bat`, `backups/observe_start_before_monitor_20261209.bat`）を保全した上で統合ランナー `app/run_daily_prob_monitor.py` を連携。
 - `prod_prob_eval.py` 正常終了（rc=0）時のみ `prod_monitor.py` を実行、失敗時は終了コードを引き継いで即異常終了。`--monitor-only` による監視単独復旧と構造化実行ログ（`data/external/prod_pipeline_run.log`）を実装。
 - 正常系・予測失敗時スキップ・監視失敗時異常終了・同一日再実行重複なし・監視単独復旧・220銘柄整合の全7項目テスト（`ALL_7_PIPELINE_TESTS_PASS`）に合格。
+
+## [2026-12-09 17:50] Step 2〜3総括・次チャット引き継ぎ（本番監視・月次/年次集計・日次パイプライン統合完了）
+- `app/prod_monitor.py`（日次スナップショット・20営業日後実績照合・異常検知・overall/monthly/yearly集計）および `app/run_daily_prob_monitor.py`（日次推論→監視の安全統合・`--monitor-only`復旧・`auto_run.bat`/`観測スタート.bat`連携）の実装・全テスト合格・GitHub反映（`151db5d`, `5f011d2`）を完了。
+- 次フェーズ（Step 4）として、検証済みの実績値と日々の警戒情報・監視ステータスを明確に分離した上で `app/dashboard.py` へ表示拡張する準備が完了。
