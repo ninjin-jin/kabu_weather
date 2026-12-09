@@ -30,6 +30,10 @@ def fetch_news():
     r2 = fetch_rss("https://yahoo.co.jp", "🎙️ 要人発言", today)
     rows.extend(r2 if r2 else get_yf_news(["NVDA", "8035.T"], "🎙️ 要人発言", today))
     rows.extend(get_yf_news(["7011.T", "7012.T"], "🛡️ 防衛・国策", today))
+    import urllib.parse
+    q_us = urllib.parse.quote("米国株 NYダウ ナスダック")
+    r_us = fetch_rss(f"https://google.com{q_us}&hl=ja&gl=JP&ceid=JP:ja", "🇺🇸 米国株・海外市況", today)
+    rows.extend(r_us if r_us else get_yf_news(["^GSPC", "NVDA"], "🇺🇸 米国株・海外市況", today))
     df = pd.DataFrame(rows).drop_duplicates(subset=["タイトル"])
     if not df.empty:
         if not os.path.exists(NEWS_CSV) or os.path.getsize(NEWS_CSV) == 0:

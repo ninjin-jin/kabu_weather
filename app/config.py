@@ -1,5 +1,8 @@
 MACRO_TARGETS = {
     "日経平均株価": "^N225",
+    "NYダウ平均": "^DJI",
+    "米国S&P500": "^GSPC",
+    "ナスダック総合": "^IXIC",
     "米国半導体(SOXX)": "SOXX",
     "米国NASDAQ(QQQ)": "QQQ",
     "ドル円(USD/JPY)": "JPY=X",
