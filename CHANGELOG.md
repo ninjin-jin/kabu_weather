@@ -156,3 +156,4 @@
   - Simplified borders across dashboard.py, keeping double-line strictly under the masthead.
   - Replaced horizontal-scrolling dataframe in today conclusion section with full-width 2-row table to eliminate text truncation.
   - Clarified the purpose and description of the curated pickup section in app/dashboard.py.
+  - Added explicit holding-period guidance (short-to-medium term: 1 week to 1 month) to description and action memos in app/dashboard.py.

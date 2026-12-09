@@ -194,9 +194,9 @@ def calc_scores(sub_df):
         if d_chg >= 5.0 and score < 45:
             memo = f"今日は {d_chg:+.2f}% と急騰して終わったけれど、その後の外部悪化（{"・".join(reasons)}）が直撃！明日の朝は一転して利益確定売りが降ってくる反落警戒が高い場面。"
         elif timing_label == "🟢 ちょうどいい・上昇初期":
-            memo = f"【上昇初期】資金が入り始めた初動（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。高値掴みになりにくく、伸びたときの値幅が大きい。外れても傷が浅いのが魅力。（要因：{base_r}）"
+            memo = f"【上昇初期｜目安期間：2週間〜1ヶ月】資金が入り始めた初動（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。高値掴みになりにくく、伸びたときの値幅が大きい。外れても傷が浅いのが魅力。（要因：{base_r}）"
         elif timing_label == "🚀 まだ間に合う・波乗り中":
-            memo = f"【波乗り中】すでに強い上昇トレンドが確立（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。流れに素直に乗れるためそのまま伸びる確率が高い王道パターン。（要因：{base_r}）"
+            memo = f"【波乗り中｜目安期間：数日〜2週間】すでに強い上昇トレンドが確立（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。流れに素直に乗れるためそのまま伸びる確率が高い王道パターン。（要因：{base_r}）"
         elif w_chg >= 12.0 or d_chg >= 7.0:
             memo = f"すでに週間 {w_chg:+.1f}%（昨日比 {d_chg:+.1f}%）と急騰済みでかなり過熱。今から新規で飛びつくには高値掴みリスクが高い状態。"
         elif -1.0 <= w_chg < 2.5 and score >= 60:
@@ -290,7 +290,7 @@ if True:
     lead_b=f"外部環境では米国半導体株指数が昨日比{s_val:+.2f}%、ドル円は{fx_val:.2f}円で推移。個別銘柄では『{top_t_name}』が先週比{top_t_w:+.2f}%と最も強い資金流入を集め、業種別では『{top_s_name}』（先週比{top_s_w:+.2f}%）が相場を牽引している。"
     st.markdown(f"""<div class=np-lead><div style="font-size:12.5px;color:#64748b;font-weight:400;margin-bottom:4px;">判断の理由・市場の風向き</div><div class=np-lead-h>{lead_h}</div><div class=np-lead-b>{lead_b}</div></div>""",unsafe_allow_html=True)
     np_sec("今日の厳選候補","高値づかみ回避リスト（追い風あり・まだ過熱していない銘柄）")
-    st.markdown("<div style='font-size:13.5px;color:#334155;margin:-4px 0 10px 0;line-height:1.6;'>下の「注目候補 TOP10」から、<b>すでに急騰しすぎた天井警戒銘柄</b>や<b>下降中の銘柄</b>を自動で除外し、今からでも検討しやすい「上昇の初動・波乗り中（スコア70点以上）」だけを残した厳選リストです。（観測指標に基づく参考目安）</div>",unsafe_allow_html=True)
+    st.markdown("<div style='font-size:13.5px;color:#334155;margin:-4px 0 10px 0;line-height:1.6;'>下の「注目候補 TOP10」から、<b>すでに急騰しすぎた天井警戒銘柄</b>や<b>下降中の銘柄</b>を自動で除外し、今からでも検討しやすい「上昇の初動・波乗り中（スコア70点以上）」だけを残した厳選リストです。<b>【想定保有期間の目安：短期〜中期（1週間〜1ヶ月前後）】</b>※数年持つ長期投資用ではありません。（観測指標に基づく参考目安）</div>",unsafe_allow_html=True)
     pk=rank_df[(rank_df["合致スコア"]>=70)&(rank_df["タイミング"].str.contains("上昇初期|波乗り中",na=False))].copy()
     if len(pk)>0:
         st.success(f"現在、過熱感なく追い風が吹いている候補が {len(pk)} 銘柄あります（各行をタップすると理由が開きます）")
