@@ -149,3 +149,4 @@
   - Fixed today conclusion dataframe reference and column names in app/dashboard.py (2026-12-09).
   - Fixed flat-day timing label fallback (d_chg <= 0.0 classified as pause instead of downtrend) in app/dashboard.py.
   - Removed all duplicate sections (TOP10/WORST10 tables and bottom news list) in app/dashboard.py.
+  - Added plain-Japanese interpretation lines to the top 4-column summary bar in app/dashboard.py.
