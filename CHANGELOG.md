@@ -148,3 +148,4 @@
   - Converted dashboard from 5-tab layout to 1-page vertical scroll with explicit Japan/US labels and conclusion-first order (backup: backups/dashboard_before_1page_20261209.py).
   - Fixed today conclusion dataframe reference and column names in app/dashboard.py (2026-12-09).
   - Fixed flat-day timing label fallback (d_chg <= 0.0 classified as pause instead of downtrend) in app/dashboard.py.
+  - Removed all duplicate sections (TOP10/WORST10 tables and bottom news list) in app/dashboard.py.

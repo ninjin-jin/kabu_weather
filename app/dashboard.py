@@ -326,10 +326,6 @@ if True:
         sub1=day_df[day_df["カテゴリ"].str.startswith("テーマ").__or__(day_df["カテゴリ"]=="日経主力")].sort_values("先週比(%)",ascending=False)
         st.dataframe(sub1[["名称","コード","現在値","昨日比(%)","先週比(%)"]],width="stretch",hide_index=True)
 if True:
-    np_sec("銘柄面・本紙ランキング","明日の気象合致度 追い風 TOP10（全順位・最新ニュース材料付き）")
-    render_2row_table(top10,"#fef2f2")
-    np_sec("銘柄面・警戒ランキング","明日の気象合致度 向かい風 WORST10（全順位・最新ニュース材料付き）")
-    render_2row_table(bot10,"#eff6ff")
     st.caption("※本スコアおよびタイミング判定は観測指標から自動算出した参考目安であり、将来の値動きを保証したり売買を指示するものではありません。")
     np_sec("銘柄面・統計参考","観測指標に基づく行動別・期間別 参考目安（2022-2026 未知期間監査）")
     st.markdown("**【確率モデル監査サマリー】** 2006〜2026年・220銘柄（未知テスト 2022–2026年・250,420件）の終値ベース検証結果です。")
@@ -458,14 +454,3 @@ if True:
                 st.caption("直近の新規公開ニュースを取得待ちです。")
     else:
         st.info("左サイドバーの「最新紙面を更新」ボタンを押すと最新のIPO情報が取得されます。")
-    np_sec("特集面・市場材料","カテゴリ別 最新マーケットニュース一覧")
-    if os.path.exists(NEWS_PATH):
-        ndf=pd.read_csv(NEWS_PATH)
-        day_news=ndf[ndf["日付"]==selected_date]
-        if not day_news.empty:
-            ncols=st.columns(4)
-            for idx,cat in enumerate(["🇺🇸 米国株・海外市況","🏦 日銀・金利","🎙️ 要人発言","🛡️ 防衛・国策"]):
-                with ncols[idx]:
-                    st.markdown(f"**{cat}**")
-                    for _,r in day_news[day_news["カテゴリ"]==cat].iterrows():
-                        st.markdown(f"- [{r[chr(12479)+chr(12452)+chr(12488)+chr(12523)]}]({r[chr(12522)+chr(12531)+chr(12463)]})")
