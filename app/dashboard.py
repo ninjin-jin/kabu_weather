@@ -84,35 +84,12 @@ nk_col=c_jp(nk_chg)
 s_col=c_jp(s_val)
 v_col="#2563eb" if v_val.__ge__(3.0) else "#dc2626"
 v_txt=f"⚠️ 警戒風（不安指数 {v_val:+.2f}%急上昇）" if v_val.__ge__(3.0) else f"☀️ 穏やか（不安指数 {v_val:+.2f}%低下）"
-nk_mean="👉 全体は強い追い風（全面高）" if nk_chg>=1.0 else ("👉 全体は方向感待ち（小動き）" if nk_chg>-0.5 else ("👉 全体は軟調（銘柄の選別が必要）" if nk_chg>-2.0 else "👉 全体が大きく下落（守り重視）"))
-semi_mean="半導体追い風" if s_val>=1.0 else ("半導体は横ばい" if s_val>-1.0 else "半導体は向かい風")
-fx_mean="円安で輸出・防衛に追い風" if fx_val>=155.0 else ("円高で内需・小売に追い風" if 0<fx_val<=145.0 else "為替は中立")
-sf_mean=f"👉 {semi_mean} ／ {fx_mean}"
-v_mean="👉 パニック発生（新規買い注意）" if v_val>=3.0 else "👉 恐怖売りなし（冷静な相場）"
-sec_mean=f"👉 資金は「{sectors.iloc[0][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),str())}」へ流入" if not sectors.empty else "👉 資金移動は小幅"
-top_s_txt=f"{sectors.iloc[0][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),"" )} ({sectors.iloc[0][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
-bot_s_txt=f"{sectors.iloc[-1][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),"" )} ({sectors.iloc[-1][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
-m_c1,m_c2=st.columns([4.2,1])
-with m_c1:
-    st.markdown(f"""<div style="font-size:12px;color:#374151;padding-top:8px;">📅 発行日：<b>{selected_date}</b> ｜ {db_mode}（全{len(dates):,}日収録） ｜ 日本株 気象観測・市場分析紙</div>""",unsafe_allow_html=True)
-with m_c2:
-    if st.button("🔄 最新データを観測",type="primary",width="stretch",key="top_obs_btn"):
-        pbar=st.progress(0,text="0% - 観測準備中...")
-        try:
-            weather_main.update_prices_only(progress_cb=lambda p,t:pbar.progress(p,text=t))
-            pbar.progress(50,text="50% - ニュース取得中...")
-            news_sensor.fetch_news()
-            pbar.progress(75,text="75% - ランキング取得中...")
-            ranking_sensor.fetch_rankings()
-            pbar.progress(90,text="90% - IPO情報取得中...")
-            ipo_sensor.fetch_ipo()
-            st.cache_data.clear()
-            pbar.progress(100,text="100% - 完了！")
-        except Exception as e:
-            st.error(f"更新エラー: {e}")
-        st.rerun()
-st.markdown(f"""<div class=np-mast style="margin-top:4px;"><div class=np-title>日本株 気象観測新聞</div><div class=np-sub>KABU WEATHER DAILY ― 市場の風向き・資金循環・過去20年検証</div></div>""",unsafe_allow_html=True)
-st.markdown(f"""<div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #111827;border-bottom:2px solid #111827;background:#ffffff;margin-bottom:12px;font-size:13px;"><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇯🇵 日本：日経平均株価</div><div style="font-size:16px;font-weight:900;color:{nk_col};">{nk_val:,.0f}円 ({nk_chg:+.2f}%)</div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:3px;">{nk_mean}</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇺🇸 海外：米国半導体・ドル円為替</div><div style="font-size:16px;font-weight:900;color:{s_col};">米半導体 {s_val:+.2f}% ／ {fx_val:.2f}円</div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:3px;">{sf_mean}</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇺🇸 海外：市場の不安度（米国恐怖指数）</div><div style="font-size:14px;font-weight:900;color:{v_col};">{v_txt}</div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:3px;">{v_mean}</div></div><div style="padding:8px 10px;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇯🇵 日本：国内業種トップ / ワースト</div><div style="font-size:13px;font-weight:800;"><span style="color:#dc2626;">▲{top_s_txt}</span> / <span style="color:#2563eb;">▼{bot_s_txt}</span></div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:3px;">{sec_mean}</div></div></div>""",unsafe_allow_html=True)
+nk_mean="👉 強気相場：新規買いを積極的に検討" if nk_chg>=1.0 else ("👉 様子見相場：無理な新規買いは控える" if nk_chg>-0.5 else ("👉 下落相場：新規買いは見送り推奨" if nk_chg>-2.0 else "👉 暴落警戒：新規買い禁止・現金防衛"))
+semi_mean="👉 日本の半導体・ハイテク株に追い風" if s_val>=1.0 else ("👉 日本の半導体・ハイテク株は材料難" if s_val>-1.0 else "👉 日本の半導体・ハイテク株は売り警戒")
+fx_mean="👉 輸出・防衛株に追い風（小売・食品は逆風）" if fx_val>=155.0 else ("👉 小売・食品株に追い風（輸出株は逆風）" if 0<fx_val<=145.0 else "👉 為替による業種偏りなし")
+v_mean="👉 海外勢の投げ売り警戒（日本株も連れ安注意）" if v_val>=3.0 else "👉 海外からの投げ売りリスク低（日本市場は崩れにくい）"
+sec_mean=f"👉 資金は「{sectors.iloc[0][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),str())}」に集中（弱気業種は回避）" if not sectors.empty else "👉 資金移動は小幅"
+st.markdown(f"""<div style="display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #111827;border-bottom:2px solid #111827;background:#ffffff;margin-bottom:12px;font-size:13px;"><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇯🇵 日本：日経平均株価</div><div style="font-size:16px;font-weight:900;color:{nk_col};">{nk_val:,.0f}円 ({nk_chg:+.2f}%)</div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:4px;">{nk_mean}</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇺🇸 海外：米国半導体指数</div><div style="font-size:16px;font-weight:900;color:{s_col};">{s_val:+.2f}%</div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:4px;">{semi_mean}</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇺🇸 海外：ドル円為替</div><div style="font-size:16px;font-weight:900;color:#111827;">{fx_val:.2f}円</div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:4px;">{fx_mean}</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇺🇸 海外：市場の不安度（VIX系）</div><div style="font-size:14px;font-weight:900;color:{v_col};">{v_txt}</div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:4px;">{v_mean}</div></div><div style="padding:8px 10px;"><div style="font-size:11px;color:#4b5563;font-weight:700;">🇯🇵 日本：国内業種トップ / ワースト</div><div style="font-size:13px;font-weight:800;"><span style="color:#dc2626;">▲{top_s_txt}</span> / <span style="color:#2563eb;">▼{bot_s_txt}</span></div><div style="font-size:11px;color:#111827;font-weight:700;margin-top:4px;">{sec_mean}</div></div></div>""",unsafe_allow_html=True)
 whale_plus=[]
 try:
     wdf=whale_sensor.get_whale_status()
