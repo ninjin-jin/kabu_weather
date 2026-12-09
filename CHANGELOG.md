@@ -161,3 +161,9 @@
   - Widened action column and updated timing labels to plain-meaning descriptions in app/dashboard.py.
   - Differentiated initial breakout buy vs momentum trend buy labels in app/dashboard.py.
   - Prioritized initial breakout buys in curated pickup sorting and added short-term battle risk notes for momentum buys in app/dashboard.py.
+
+- UI/UX Polish & Handoff Checkpoint (2026-12-09 16:32):
+  - Split top summary bar into 5 independent columns with plain-Japanese actionable impacts.
+  - Improved typography contrast, simplified divider lines (keeping double-line strictly under masthead), and removed horizontal scroll truncation in curated pickup table.
+  - Clarified buy vs. sell subjects, take-profit exit signals, holding periods, initial-buy priority, and short-term battle risks for momentum buys.
+  - Prepared updated handoff prompt for next session.
