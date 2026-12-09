@@ -1,0 +1,28 @@
+{
+  "verified_at": "2026-12-09T17:11:46+09:00",
+  "series": {
+    "weekly": {
+      "rows": 5,
+      "first_period": "2026-10-26_to_2026-10-30",
+      "last_period": "2026-11-24_to_2026-11-27",
+      "first_avail": "2026-11-09",
+      "last_avail": "2026-12-07"
+    },
+    "monthly": {
+      "rows": 11,
+      "first_period": "202601",
+      "last_period": "202611",
+      "first_avail": "2026-02-10",
+      "last_avail": "2026-12-09"
+    },
+    "yearly": {
+      "rows": 10,
+      "first_period": "2016",
+      "last_period": "2025",
+      "first_avail": "2017-01-11",
+      "last_avail": "2026-01-12"
+    }
+  },
+  "manifest_checked": 26,
+  "status": "PASS"
+}
