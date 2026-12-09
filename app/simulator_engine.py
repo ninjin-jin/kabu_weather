@@ -26,7 +26,7 @@ def eval_day_signals(g,v,s,fx,nk):
         sr,sf=("全力利確(100%)",1.0) if (w>=12.0 or d>=7.0 or (d>=5.0 and sc<45)) else (("大幅利確(70%)",0.7) if (w>=9.0 or d>=5.0) else (("分割利確(50%)",0.5) if (w>=6.5 or d>=3.5) else (("トレンド悪化撤退",1.0) if (w<=-2.0 and sc<45) else ("",0.0))))
         out.append(dict(code=cd,name=nm,cat=r["カテゴリ"],px=px,sc=sc,bp=bp,sr=sr,sf=sf))
     return pd.DataFrame(out)
-def run_backtest(t_df,ext_df,sd,ed,cash0=10000000,max_p=5,alloc=0.25,fee=0.001,hold_d=0,sl_pct=0.0):
+def run_backtest(t_df,ext_df,sd,ed,cash0=10000000,max_p=5,alloc=0.25,fee=0.001,hold_d=0,sl_pct=0.0,tp_mode=0,buy_mode=9):
     ds=[d for d in sorted(t_df["日付"].unique()) if sd<=d<=ed]
     if len(ds)<3: return None
     by_d={d:g for d,g in t_df.groupby("日付")}; cash=float(cash0); pos={}; tr=[]; cv=[]; ps=[]; pb=[]
@@ -38,7 +38,7 @@ def run_backtest(t_df,ext_df,sd,ed,cash0=10000000,max_p=5,alloc=0.25,fee=0.001,h
                 pi=pos[c]; u=pi["u"]; cu=pi["q"]//u; su=cu if f>=0.99 else max(1,int(cu*f)) if cu>1 else cu
                 if su>0:
                     sq=su*u; px=pxm[c]; net=sq*px*(1-fee); cp=pi["cost"]*(sq/pi["q"]); pnl=net-cp; cash+=net; pi["q"]-=sq; pi["cost"]-=cp
-                    tr.append(dict(売買="売却",シグナル日=sigd,約定日=d,コード=c,銘柄名=pi["nm"],数量=sq,単価=px,受渡金額=round(net),実現損益=round(pnl),理由=r,保有日=i-pi["ei"]))
+                    tr.append(dict(売買="売却",シグナル日=sigd,約定日=d,コード=c,銘柄名=pi["nm"],数量=sq,単価=px,受渡金額=round(net),実現損益=round(pnl),理由=r,保有日=i-pi["ei"],買い起点=pi["tag"]))
                     if pi["q"]<=0: del pos[c]
         for c,nm,u,tag,sigd in pb:
             if c not in pos and len(pos)<max_p and c in pxm and pxm[c]>0:
@@ -57,10 +57,10 @@ def run_backtest(t_df,ext_df,sd,ed,cash0=10000000,max_p=5,alloc=0.25,fee=0.001,h
         sm=sig.set_index("code").to_dict("index")
         for c,pi in pos.items():
             sr=sm.get(c)
-            if sr and sr["sf"]>0: ps.append((c,sr["sf"],sr["sr"],d))
+            if sr and sr["sf"]>0 and (tp_mode==0 or sr["sf"]>=0.99): ps.append((c,sr["sf"],sr["sr"],d))
             elif sl_pct>0 and (pi["lp"]-pi["ep"])/pi["ep"]*100<=-sl_pct: ps.append((c,1.0,"[比較]損切り(-"+str(int(sl_pct))+"%)",d))
             elif hold_d>0 and (i-pi["ei"])>=hold_d: ps.append((c,1.0,"[比較]保有期限("+str(hold_d)+"日)",d))
         for _,cr in sig[sig["bp"]<9].sort_values(["bp","sc"],ascending=[True,False]).iterrows():
             u=get_unit(cr["code"],cr["cat"])
-            if u and cr["code"] not in pos: pb.append((cr["code"],cr["name"],u,"🟢初動買い" if cr["bp"]==0 else "🚀順張り買い",d))
+            if u and cr["code"] not in pos and (buy_mode==9 or cr["bp"]==buy_mode): pb.append((cr["code"],cr["name"],u,"🟢初動買い" if cr["bp"]==0 else "🚀順張り買い",d))
     return dict(curve=pd.DataFrame(cv),trades=pd.DataFrame(tr),pos=pos)
