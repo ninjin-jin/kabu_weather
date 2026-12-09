@@ -30,7 +30,7 @@ def render_prod_monitor(base_dir,np_sec):
     c1,c2,c3,c4=st.columns(4)
     c1.metric("最新予測日 / 監視銘柄数",str(data.get("latest_date","-")),f"対象 {ds.get('n_stocks','-')}銘柄")
     c2.metric("警戒確率 平均 / 標準偏差",_f(ds.get("t3_mean"),"{:.2%}"),f"SD {_f(ds.get('t3_std'),'{:.2%}')}")
-    c3.metric("上位10% 警戒銘柄数",f"{ds.get('top10_count','-')}銘柄","上位10%抽出枠")
+    c3.metric("本日の要注意銘柄（上位10%・約2回に1回下落リスク）",f"{ds.get('top10_count','-')}銘柄","上位10%抽出枠")
     c4.metric("上位10% 境界確率",_f(ds.get("top10_cut"),"{:.2%}"),"29特徴量モデル(M0_F8)")
     f8_df=pd.DataFrame([dict(指標=k,最新観測値=_f(ds.get(k),"{:.5f}"),シフト異常="検知あり" if any(k in str(a) for a in anoms) else "正常範囲(±3σ内)") for k in ["f8_cs1","f8_iqr20","f8_mvol","f8_vreg"]])
     st.dataframe(f8_df,width="stretch",hide_index=True)
