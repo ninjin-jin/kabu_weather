@@ -38,7 +38,19 @@ if not os.path.exists(CSV_PATH):
 df,piv,limit_up_df,summary_lu=load_weather_data(CSV_PATH,os.path.getmtime(CSV_PATH))
 dates=sorted(df["日付"].unique(),reverse=True)
 db_mode="ローカル20年DB" if os.path.basename(CSV_PATH)=="weather_log.csv" else "クラウド5年DB"
-st.sidebar.markdown("### 🗞️ 紙面設定・データ")
+PAGES=["📰 日本株マーケット新聞","📈 投資シミュレーター","🗄️ データ・検証管理"]
+qp_p=st.query_params.get("page","")
+if "nav_page" not in st.session_state:
+    st.session_state["nav_page"]=qp_p if qp_p in PAGES else PAGES[0]
+st.sidebar.markdown("### 🧭 メニュー切替")
+sel_p=st.sidebar.radio("画面を選択",PAGES,index=PAGES.index(st.session_state["nav_page"]),label_visibility="collapsed")
+if sel_p!=st.session_state["nav_page"]:
+    st.session_state["nav_page"]=sel_p
+    st.query_params["page"]=sel_p
+    st.rerun()
+st.sidebar.divider()
+if sel_p==PAGES[0]:
+    st.sidebar.markdown("### 🗞️ 紙面設定・データ")
 selected_date=st.sidebar.selectbox("📅 発行日（観測日）を選択",dates)
 day_df=df[df["日付"]==selected_date]
 st.sidebar.markdown(f"**接続DB:** {db_mode}\n\n**収録日数:** {len(dates):,}日分\n\n**監視銘柄:** {len(day_df)}銘柄")
@@ -57,6 +69,14 @@ if st.sidebar.button("🔄 最新紙面を更新（全センサー観測）",typ
     except Exception as e:
         st.sidebar.error(f"更新エラー: {e}")
     st.rerun()
+elif sel_p==PAGES[1]:
+    import simulator_view
+    simulator_view.render_simulator()
+    st.stop()
+elif sel_p==PAGES[2]:
+    import data_admin_view
+    data_admin_view.render_data_admin(BASE_DIR,CSV_PATH,dates,db_mode,np_sec)
+    st.stop()
 m=day_df[day_df["カテゴリ"]=="天気(外部)"].set_index("名称")
 themes=day_df[day_df["カテゴリ"].str.startswith("テーマ")].sort_values("先週比(%)",ascending=False)
 sectors=day_df[day_df["カテゴリ"]=="業種ETF"].sort_values("先週比(%)",ascending=False)
