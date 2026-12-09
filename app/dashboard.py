@@ -179,7 +179,7 @@ def calc_scores(sub_df):
             timing_label = "🚀 まだ間に合う・波乗り中"
         elif 1.5 <= w_chg < 4.0 and d_chg >= -0.5:
             timing_label = "🟢 ちょうどいい・上昇初期"
-        elif w_chg >= 2.5 and d_chg <= -0.5:
+        elif w_chg >= 2.5 and d_chg <= 0.0:
             timing_label = "🔄 一服中・再出発待ち"
         elif -1.0 <= w_chg < 1.5 and score >= 60:
             timing_label = "🌱 まだ早い・発射待ち"

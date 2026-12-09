@@ -147,3 +147,4 @@
   - Created and executed standalone Phase 5 action-value evaluation script (app/phase5_action_eval.py) for 220 stocks.
   - Converted dashboard from 5-tab layout to 1-page vertical scroll with explicit Japan/US labels and conclusion-first order (backup: backups/dashboard_before_1page_20261209.py).
   - Fixed today conclusion dataframe reference and column names in app/dashboard.py (2026-12-09).
+  - Fixed flat-day timing label fallback (d_chg <= 0.0 classified as pause instead of downtrend) in app/dashboard.py.
