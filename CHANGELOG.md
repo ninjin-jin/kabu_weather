@@ -129,3 +129,13 @@
 - 変更前の app/audit_phase2.py を backups/audit_phase2_before_patch_20261209.py へ永久退避し、未丸め基準値JSON(backups/phase2_once_baseline_exact.json)を生成
 - app/audit_phase2.py に既存Once型の多層SHA-256ハッシュ(shape/dtype/sha256)と未丸めfloat64誤差照合フックを追加し、MAX_ABS_DIFF=0.000e+00(完全一致)を確認
 - app/audit_phase2_ext.py を新規作成し、T2_Onceの60営業日後評価(PortExRet60d=+3.36%)・End型3ターゲット独立マスク評価・LOO補助診断・暫定カレンダー基準ペア同期ブロック95%CI・年別xターゲット別層化20%抽出(3シード一貫比較)を実装
+
+
+## [2026-12-09] フェーズ3検証（app/audit_phase3.py 行動価値評価エンジンの構築と検証）
+- 読み取り専用検証スクリプト app/audit_phase3.py を新規作成し、既存10種のデータ・特徴量・ラベルSHA-256ハッシュの完全一致再現性ゲートを実装
+- 学習期間(<=2021-10-05)Out-of-Fold確率デシルと一時値下がり到達後の独立残存リターン分布を構築し、未知テスト期間(2022-2026)で行動別期待リターン(Decile10: 今買う+3.11% vs 値下がり待ち+1.31% vs 見送り0.00%)を検証
+
+## Phase 3: Action-Value Evaluation (2026-12-09)
+- Added `app/audit_phase3.py` for H=20d action-value audit (A1: Immediate Entry, A2: Wait-for-Dip -3%/5d, A3: Hold Cash; 0.10%x2 cost, LamES=0.5).
+- Verified exact 10/10 SHA-256 input/label hash parity with `backups/phase2_once_baseline_exact.json`.
+- Evaluated Decile 1..10 ex-ante E[A], U(A), qDip, and out-of-sample 2022-2026 realized returns.
