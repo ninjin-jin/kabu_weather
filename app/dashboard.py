@@ -84,6 +84,8 @@ nk_col=c_jp(nk_chg)
 s_col=c_jp(s_val)
 v_col="#2563eb" if v_val.__ge__(3.0) else "#dc2626"
 v_txt=f"⚠️ 警戒風（不安指数 {v_val:+.2f}%急上昇）" if v_val.__ge__(3.0) else f"☀️ 穏やか（不安指数 {v_val:+.2f}%低下）"
+top_s_txt=f"{sectors.iloc[0][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),str())} ({sectors.iloc[0][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
+bot_s_txt=f"{sectors.iloc[-1][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),str())} ({sectors.iloc[-1][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
 nk_mean="👉 強気相場：新規買いを積極的に検討" if nk_chg>=1.0 else ("👉 様子見相場：無理な新規買いは控える" if nk_chg>-0.5 else ("👉 下落相場：新規買いは見送り推奨" if nk_chg>-2.0 else "👉 暴落警戒：新規買い禁止・現金防衛"))
 semi_mean="👉 日本の半導体・ハイテク株に追い風" if s_val>=1.0 else ("👉 日本の半導体・ハイテク株は材料難" if s_val>-1.0 else "👉 日本の半導体・ハイテク株は売り警戒")
 fx_mean="👉 輸出・防衛株に追い風（小売・食品は逆風）" if fx_val>=155.0 else ("👉 小売・食品株に追い風（輸出株は逆風）" if 0<fx_val<=145.0 else "👉 為替による業種偏りなし")
