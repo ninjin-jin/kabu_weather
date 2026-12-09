@@ -167,3 +167,8 @@
   - Improved typography contrast, simplified divider lines (keeping double-line strictly under masthead), and removed horizontal scroll truncation in curated pickup table.
   - Clarified buy vs. sell subjects, take-profit exit signals, holding periods, initial-buy priority, and short-term battle risks for momentum buys.
   - Prepared updated handoff prompt for next session.
+
+## 2026-12-09 16:57 - 追加特徴量調査・Step 1-A仕様確定＆環境チェック停止報告
+- 目的変数（Phase 3：20営業日後終値+10%以上）・PIT結合・欠損処理（学習期間中央値＋IQR＋欠損フラグ）・20営業日パージ付きウォークフォワード検証の設計仕様を確定。
+- JPX投資部門別売買状況の無料アーカイブ調査完了（2016年1月第1週〜現在取得可、二市場[東京・名古屋]系列採用、2026-09-29以降新形式確認）。
+- Step 1-A実行前環境チェック実施：`pandas 3.1.2` / `numpy 2.5.5` 確認、`openpyxl` / `xlrd` 未インストール（MISSING）のため指示通り `pip install` せず停止報告。
