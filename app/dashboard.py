@@ -40,35 +40,36 @@ dates=sorted(df["日付"].unique(),reverse=True)
 db_mode="ローカル20年DB" if os.path.basename(CSV_PATH)=="weather_log.csv" else "クラウド5年DB"
 PAGES=["📰 日本株マーケット新聞","📈 投資シミュレーター","🗄️ データ・検証管理"]
 qp_p=st.query_params.get("page","")
-if "nav_page" not in st.session_state:
-    st.session_state["nav_page"]=qp_p if qp_p in PAGES else PAGES[0]
+if "nav_radio" not in st.session_state or qp_p!=st.session_state.get("_last_qp",""):
+    st.session_state["nav_radio"]=qp_p if qp_p in PAGES else PAGES[0]
+    st.session_state["_last_qp"]=qp_p
 st.sidebar.markdown("### 🧭 メニュー切替")
-sel_p=st.sidebar.radio("画面を選択",PAGES,index=PAGES.index(st.session_state["nav_page"]),label_visibility="collapsed")
-if sel_p!=st.session_state["nav_page"]:
-    st.session_state["nav_page"]=sel_p
+sel_p=st.sidebar.radio("画面を選択",PAGES,key="nav_radio",label_visibility="collapsed")
+if sel_p!=st.session_state.get("_last_qp",""):
+    st.session_state["_last_qp"]=sel_p
     st.query_params["page"]=sel_p
     st.rerun()
 st.sidebar.divider()
 if sel_p==PAGES[0]:
     st.sidebar.markdown("### 🗞️ 紙面設定・データ")
-selected_date=st.sidebar.selectbox("📅 発行日（観測日）を選択",dates)
-day_df=df[df["日付"]==selected_date]
-st.sidebar.markdown(f"**接続DB:** {db_mode}\n\n**収録日数:** {len(dates):,}日分\n\n**監視銘柄:** {len(day_df)}銘柄")
-if st.sidebar.button("🔄 最新紙面を更新（全センサー観測）",type="primary",width="stretch"):
-    pbar=st.sidebar.progress(0,text="0% - 観測準備中...")
-    try:
-        weather_main.update_prices_only(progress_cb=lambda p,t:pbar.progress(p,text=t))
-        pbar.progress(50,text="50% - 日銀・要人・防衛ニュース取得中...")
-        news_sensor.fetch_news()
-        pbar.progress(75,text="75% - 値上がり・ストップ高・熱気取得中...")
-        ranking_sensor.fetch_rankings()
-        pbar.progress(90,text="90% - 2026年IPO情報を取得中...")
-        ipo_sensor.fetch_ipo()
-        st.cache_data.clear()
-        pbar.progress(100,text="100% - 更新完了！")
-    except Exception as e:
-        st.sidebar.error(f"更新エラー: {e}")
-    st.rerun()
+    selected_date=st.sidebar.selectbox("📅 発行日（観測日）を選択",dates)
+    day_df=df[df["日付"]==selected_date]
+    st.sidebar.markdown(f"**接続DB:** {db_mode}\n\n**収録日数:** {len(dates):,}日分\n\n**監視銘柄:** {len(day_df)}銘柄")
+    if st.sidebar.button("🔄 最新紙面を更新（全センサー観測）",type="primary",width="stretch"):
+        pbar=st.sidebar.progress(0,text="0% - 観測準備中...")
+        try:
+            weather_main.update_prices_only(progress_cb=lambda p,t:pbar.progress(p,text=t))
+            pbar.progress(50,text="50% - 日銀・要人・防衛ニュース取得中...")
+            news_sensor.fetch_news()
+            pbar.progress(75,text="75% - 値上がり・ストップ高・熱気取得中...")
+            ranking_sensor.fetch_rankings()
+            pbar.progress(90,text="90% - 2026年IPO情報を取得中...")
+            ipo_sensor.fetch_ipo()
+            st.cache_data.clear()
+            pbar.progress(100,text="100% - 更新完了！")
+        except Exception as e:
+            st.sidebar.error(f"更新エラー: {e}")
+        st.rerun()
 elif sel_p==PAGES[1]:
     import simulator_view
     simulator_view.render_simulator()
