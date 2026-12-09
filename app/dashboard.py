@@ -246,6 +246,39 @@ with st.expander("🧭 明日の気象合致度ランキング（重要度・タ
                     st.write(f"🏆 最も伸びた銘柄：**{best_item[0]}（{best_item[1]:+.2f}%）** ／ TOP10平均騰落率：**{avg_ret:+.2f}%**")
                     st.dataframe(pd.DataFrame(hits, columns=["前回TOP10銘柄", "本日の騰落率(%)"]), width="stretch", hide_index=True)
 
+    @st.cache_data(ttl=3600, show_spinner=False)
+    def calc_backtest_5pct(df_all):
+        sub = df_all[df_all["カテゴリ"].isin(["業種ETF"]) + df_all["カテゴリ"].str.startswith("テーマ")].copy()
+        dates = sorted(sub["日付"].unique())[-260:]
+        if len(dates) < 10:
+            return None
+        sub = sub[sub["日付"].isin(set(dates))].sort_values(["コード", "日付"])
+        sub["score"] = 50.0 + (sub["先週比(%)"] * 2.5).clip(-25, 25) + (sub["昨日比(%)"] * 2.0).clip(-15, 15)
+        sub["future_max_5d"] = sub.groupby("コード")["現在値"].transform(lambda x: x.shift(-1).rolling(5, min_periods=1).max().shift(-4))
+        sub["max_gain_5d"] = (sub["future_max_5d"] - sub["現在値"]) / sub["現在値"] * 100.0
+        valid = sub.dropna(subset=["max_gain_5d"])
+        top_picks = valid[valid["score"] >= 75]
+        if top_picks.empty:
+            return None
+        surge_rate = (top_picks["max_gain_5d"] >= 5.0).mean() * 100.0
+        plus_rate = (top_picks["max_gain_5d"] > 0.0).mean() * 100.0
+        avg_max = top_picks["max_gain_5d"].mean()
+        init_picks = top_picks[top_picks["先週比(%)"].between(1.5, 3.99) * (top_picks["昨日比(%)"] >= -0.5)]
+        ride_picks = top_picks[top_picks["先週比(%)"].between(4.0, 7.99) * (top_picks["昨日比(%)"] > 0)]
+        init_sr = (init_picks["max_gain_5d"] >= 5.0).mean() * 100.0 if not init_picks.empty else 0.0
+        ride_sr = (ride_picks["max_gain_5d"] >= 5.0).mean() * 100.0 if not ride_picks.empty else 0.0
+        return {"total": len(top_picks), "surge_rate": surge_rate, "plus_rate": plus_rate, "avg_max": avg_max, "init_sr": init_sr, "init_n": len(init_picks), "ride_sr": ride_sr, "ride_n": len(ride_picks)}
+
+    bt_res = calc_backtest_5pct(df)
+    if bt_res:
+        with st.expander(f"📊 【実力検証】「★★★ 最重要」判定銘柄が1週間以内に +5%以上急騰した勝率 → {bt_res['surge_rate']:.1f}%（直近1年・全{bt_res['total']}件）", expanded=False):
+            c_b1, c_b2, c_b3 = st.columns(3)
+            c_b1.metric("🔥 +5%以上 急騰達成率", f"{bt_res['surge_rate']:.1f}%")
+            c_b2.metric("📈 1週間以内の最高上昇平均", f"{bt_res['avg_max']:+.2f}%")
+            c_b3.metric("🟢 一度でもプラス圏になった確率", f"{bt_res['plus_rate']:.1f}%")
+            st.write(f"・**🟢 ちょうどいい・上昇初期** の+5%急騰率：**{bt_res['init_sr']:.1f}%**（対象 {bt_res['init_n']}件）")
+            st.write(f"・**🚀 まだ間に合う・波乗り中** の+5%急騰率：**{bt_res['ride_sr']:.1f}%**（対象 {bt_res['ride_n']}件）")
+
     def render_2row_table(df_sub, accent_bg):
         css='<style>.kw-acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;padding:8px 10px;font-size:13px;border-bottom:1px solid #e2e8f0;transition:background .15s;}.kw-acc summary::-webkit-details-marker{display:none;}.kw-acc summary:hover{background:#f8fafc;}.kw-acc[open] summary{border-bottom:none;background:#f8fafc;}.kw-memo{padding:10px 14px;font-size:14px;color:#1e293b;line-height:1.65;font-weight:500;border-bottom:1px solid #cbd5e1;}</style>'
         hdr='<div style="display:flex;padding:6px 10px;font-size:12px;font-weight:bold;color:#334155;background:#f1f5f9;border-bottom:2px solid #cbd5e1;"><div style="width:13%;">重要度</div><div style="width:24%;">タイミング</div><div style="width:8%;text-align:right;">スコア</div><div style="width:25%;padding-left:10px;">対象銘柄・業種</div><div style="width:10%;text-align:right;">終値</div><div style="width:10%;text-align:right;">昨日比</div><div style="width:10%;text-align:right;">先週比</div></div>'
