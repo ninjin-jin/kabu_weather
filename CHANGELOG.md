@@ -153,3 +153,4 @@
   - Separated US Semiconductor and USD/JPY into distinct columns (5-column layout) and clarified actionable market impacts in app/dashboard.py.
   - Enhanced typography hierarchy (font sizes, weights, and contrast) across dashboard.py.
   - Separated muted small labels from bold headlines and enlarged 5-column header text to 13px in app/dashboard.py.
+  - Simplified borders across dashboard.py, keeping double-line strictly under the masthead.
