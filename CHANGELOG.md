@@ -159,3 +159,4 @@
   - Added explicit holding-period guidance (short-to-medium term: 1 week to 1 month) to description and action memos in app/dashboard.py.
   - Added explicit holding periods and take-profit/stop-loss exit signals to all timing categories in app/dashboard.py.
   - Widened action column and updated timing labels to plain-meaning descriptions in app/dashboard.py.
+  - Differentiated initial breakout buy vs momentum trend buy labels in app/dashboard.py.
