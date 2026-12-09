@@ -133,7 +133,10 @@ X_tr_raw, X_te_raw = train_df[all_fcols].values, test_df[all_fcols].values
 med = np.nanmedian(X_tr_raw, axis=0); q25, q75 = np.nanpercentile(X_tr_raw, 25, axis=0), np.nanpercentile(X_tr_raw, 75, axis=0)
 iqr = np.where((q75 - q25) > 1e-8, q75 - q25, 1.0)
 X_tr, X_te = (np.where(np.isnan(X_tr_raw), med, X_tr_raw) - med) / iqr, (np.where(np.isnan(X_te_raw), med, X_te_raw) - med) / iqr
+_cur_metrics={}
 for target in ["T1_Once", "T2_Once", "T3_Risk_Once"]:
+    _cur_metrics[target]={}
+
     y_tr, y_te = train_df[target].values, test_df[target].values; base_te = y_te.mean()
     print(f"\n--- TARGET: {target} (Test Base Rate = {base_te*100:.2f}%) ---", flush=True)
     models = {"M0_Prior": None, "M1_Mom20_Rule": "mom20", "M2_Logistic": lambda: FastLogistic(0.1), "M3_HistGBDT": lambda: FastGBDT(25,0.15,10.0,200), "M4_kNN_100": lambda: FastKNN(100)}
@@ -159,5 +162,8 @@ for target in ["T1_Once", "T2_Once", "T3_Risk_Once"]:
         top10 = tdf[tdf["rk"] > 0.90]; prec10 = top10["y"].mean(); ex20 = (top10["r20"] - top10["mr20"]).mean() * 100
         d_ex = top10.groupby("d").apply(lambda g: (g["r20"] - g["mr20"]).mean() * 100)
         ci60, ci90 = eval_block_ci(d_ex, 60), eval_block_ci(d_ex, 90)
+        _cur_metrics[target][mname]={"cal":cal_tag,"pr_auc":float(avg_prec_np(y_te,p_te)),"brier":float(brier_np(y_te,p_te)),"ece":float(ece_score(y_te,p_te)),"top10_hit":float(prec10),"lift":float(prec10/base_te),"exret20d_pct":float(ex20),"ci60_low":float(ci60[0]),"ci60_high":float(ci60[1]),"ci90_low":float(ci90[0]),"ci90_high":float(ci90[1]),"mae20d_pct":float(top10["mae20"].median()*100)}
         print(f"  {mname:14s} | Cal={cal_tag:18s} | PR-AUC={avg_prec_np(y_te,p_te):.4f} | Brier={brier_np(y_te,p_te):.4f} | ECE={ece_score(y_te,p_te):.4f} | Top10Hit={prec10*100:5.2f}% (Lift {prec10/base_te:.2f}x) | ExRet20d={ex20:+5.2f}% [CI60:{ci60[0]:+.2f}..{ci60[1]:+.2f}, CI90:{ci90[0]:+.2f}..{ci90[1]:+.2f}] | MAE20d={top10["mae20"].median()*100:+.2f}%", flush=True)
 print("\n=== PHASE 2 STEP 3 COMPLETE ===", flush=True)
+import audit_phase2_ext
+audit_phase2_ext.run_supplement(globals())

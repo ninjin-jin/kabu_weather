@@ -124,3 +124,8 @@
 ## [2026-12-09] 読み取り専用検証スクリプト app/audit_phase2.py の構築と高速化修正
 - app/audit_phase2.py を新規作成し、学習データ(758,548件)と未知テストデータ(250,420件)に対する5モデル比較検証処理を実装
 - app/audit_phase2.py の FastKNN 距離行列計算における参照サンプル上限(3000->800, 2000->600)と推論バッチサイズ(5000->25000)を修正し、全ターゲット完走へ高速化
+
+## [2026-12-09] フェーズ2補完検証（app/audit_phase2.py フック追加・app/audit_phase2_ext.py 新規作成）
+- 変更前の app/audit_phase2.py を backups/audit_phase2_before_patch_20261209.py へ永久退避し、未丸め基準値JSON(backups/phase2_once_baseline_exact.json)を生成
+- app/audit_phase2.py に既存Once型の多層SHA-256ハッシュ(shape/dtype/sha256)と未丸めfloat64誤差照合フックを追加し、MAX_ABS_DIFF=0.000e+00(完全一致)を確認
+- app/audit_phase2_ext.py を新規作成し、T2_Onceの60営業日後評価(PortExRet60d=+3.36%)・End型3ターゲット独立マスク評価・LOO補助診断・暫定カレンダー基準ペア同期ブロック95%CI・年別xターゲット別層化20%抽出(3シード一貫比較)を実装
