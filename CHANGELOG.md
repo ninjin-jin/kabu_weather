@@ -139,3 +139,5 @@
 - Added `app/audit_phase3.py` for H=20d action-value audit (A1: Immediate Entry, A2: Wait-for-Dip -3%/5d, A3: Hold Cash; 0.10%x2 cost, LamES=0.5).
 - Verified exact 10/10 SHA-256 input/label hash parity with `backups/phase2_once_baseline_exact.json`.
 - Evaluated Decile 1..10 ex-ante E[A], U(A), qDip, and out-of-sample 2022-2026 realized returns.
+
+- Phase 4: Integrate Phase 2/3 action-value audit metrics and disclaimers into app/dashboard.py

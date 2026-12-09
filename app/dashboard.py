@@ -254,7 +254,28 @@ def render_2row_table(df_sub, accent_bg):
     st.markdown(''.join(h),unsafe_allow_html=True)
 
 p_m1,p_m2,p_m3,p_m4,p_m5=st.tabs(["📰 一面（総括・注目株）","📈 市況面（業種・比較図表）","🎯 銘柄面（全20・需給）","📊 分析面（検証・類似相場）","🗂️ 特集面（IPO・材料一覧）"])
+def judge_10stage(w_chg,d_chg,score=60):
+    if w_chg.__ge__(12.0) or d_chg.__ge__(7.0): return "🚨 全力利確・天井警戒"
+    if w_chg.__ge__(9.0) or d_chg.__ge__(5.0): return "💰 大幅利確・7割確定ライン"
+    if w_chg.__ge__(6.5) or d_chg.__ge__(3.5): return "💵 分割利確・半分確定ライン"
+    if (4.0).__le__(w_chg).__and__(w_chg.__lt__(6.5)) and d_chg.__gt__(0): return "🚀 まだ伸びる・ホールド継続"
+    if (1.5).__le__(w_chg).__and__(w_chg.__lt__(4.0)) and d_chg.__ge__(-0.5): return "🟢 絶好の買い場・上がり始め"
+    if (-1.0).__le__(w_chg).__and__(w_chg.__lt__(1.5)) and score.__ge__(60): return "🌱 先回り買い場・発射直前"
+    if w_chg.__ge__(2.5) and d_chg.__le__(-0.5): return "🔄 一服中・下げ止まり待ち"
+    if w_chg.__lt__(0) and d_chg.__ge__(2.0): return "⚠️ 反発売り場・戻り売り警戒"
+    if w_chg.__le__(-2.0) and score.__lt__(45): return "❄️ 売り優勢・手出し無用（下降中）"
+    return "⚖️ 様子見・方向感待ち"
 with p_m1:
+    up_sec_cnt=int((sectors["先週比(%)"].__gt__(0)).sum()) if not sectors.empty else 0
+    if v_val.__ge__(3.0) or (nk_chg.__lt__(-1.5) and s_val.__lt__(-1.5)):
+        mkt_badge,mkt_bg,mkt_col,mkt_msg="⚠️ 売り警戒・利益確定優先（守り重視）","#eff6ff","#2563eb","市場の不安度上昇や海外市場の悪化が見られ、新規買いは控えめに保有株の利益確定・防衛を優先したい地合い。"
+    elif nk_chg.__ge__(2.0) or (up_sec_cnt.__ge__(14) and s_val.__ge__(1.5)):
+        mkt_badge,mkt_bg,mkt_col,mkt_msg="💰 全面高・分割利確どき（上がりすぎ注意）","#fef2f2","#dc2626","幅広い業種に資金が流入する強い相場。すでに大きく利益が乗っている銘柄は半分〜7割ほど利益確定しつつ流れに乗る場面。"
+    elif v_val.__lt__(1.5) and (s_val.__gt__(0) or up_sec_cnt.__ge__(9)):
+        mkt_badge,mkt_bg,mkt_col,mkt_msg="🟢 買い場優勢・積極攻め時（追い風地合い）","#fef2f2","#dc2626","市場の不安度が落ち着き、資金流入業種が優勢。上がり始めの強い業種・個別株を狙いやすい買い場環境。"
+    else:
+        mkt_badge,mkt_bg,mkt_col,mkt_msg="🔄 一服中・選別買い（下げ止まり見極め）","#f8fafc","#111827","強弱が入り混じる模様眺めムード。無理な高値追いは避け、資金が集まる強い業種に絞って下げ止まりを待つ局面。"
+    st.markdown(f"""<div style="border:2px solid {mkt_col};background:{mkt_bg};padding:10px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><div style="font-size:17px;font-weight:900;color:{mkt_col};">【本日の日本株総合判定】 {mkt_badge}</div><div style="font-size:13px;color:#111827;font-weight:600;">{mkt_msg}</div></div>""",unsafe_allow_html=True)
     wind_dir="追い風" if s_val.__gt__(0) else "向かい風"
     top_t_name=themes.iloc[0]["名称"] if not themes.empty else "主要テーマ"
     top_t_w=float(themes.iloc[0]["先週比(%)"]) if not themes.empty else 0.0
@@ -290,7 +311,9 @@ with p_m2:
     c_m1,c_m2=st.columns(2)
     with c_m1:
         np_sec("市況面・業種","TOPIX-17業種ETF 上下ランキング")
-        st.dataframe(sectors[["名称","現在値","昨日比(%)","先週比(%)"]],width="stretch",hide_index=True)
+        sec_disp=sectors[["名称","現在値","昨日比(%)","先週比(%)"]].copy()
+        sec_disp.insert(1,"売買・利確目安",sec_disp.apply(lambda r:judge_10stage(float(r["先週比(%)"]),float(r["昨日比(%)"]),65 if float(r["先週比(%)"]).__gt__(0) else 40),axis=1))
+        st.dataframe(sec_disp,width="stretch",hide_index=True)
     with c_m2:
         np_sec("市況面・主力","日経225・注目個別銘柄（先週比順）")
         sub1=day_df[day_df["カテゴリ"].str.startswith("テーマ").__or__(day_df["カテゴリ"]=="日経主力")].sort_values("先週比(%)",ascending=False)
@@ -301,6 +324,15 @@ with p_m3:
     np_sec("銘柄面・警戒ランキング","明日の気象合致度 向かい風 WORST10（全順位・最新ニュース材料付き）")
     render_2row_table(bot10,"#eff6ff")
     st.caption("※本スコアおよびタイミング判定は観測指標から自動算出した参考目安であり、将来の値動きを保証したり売買を指示するものではありません。")
+    np_sec("銘柄面・統計参考","観測指標に基づく行動別・期間別 参考目安（2022-2026 未知期間監査）")
+    st.markdown("**【確率モデル監査サマリー】** 2006〜2026年・220銘柄（未知テスト 2022–2026年・250,420件）の終値ベース検証結果です。")
+    c_p1,c_p2,c_p3=st.columns(3)
+    c_p1.metric("短期20日 上昇到達(+10%以上)","34.98%","基準比 1.62倍 / 超過+1.02%")
+    c_p2.metric("中期60日 上昇到達(+30%以上)","21.80%","基準比 2.25倍 / 超過+3.36%")
+    c_p3.metric("短期20日 下落警戒(-5%以下)","49.04%","基準比 1.37倍（警戒モデル）")
+    act_df=pd.DataFrame([{"シグナル帯":"最上位帯 (Decile 10)","すぐ参入 事前期待":"+1.73%","すぐ参入 未知実績":"+3.11%","値下がり待ち到達目安(-3%/5日)":"40.6%","値下がり待ち 事前期待":"+0.87%","値下がり待ち 未知実績":"+1.31%","見送り・現金待機":"0.00%"},{"シグナル帯":"上位帯 (Decile 8)","すぐ参入 事前期待":"+0.65%","すぐ参入 未知実績":"+1.82%","値下がり待ち到達目安(-3%/5日)":"30.9%","値下がり待ち 事前期待":"+0.23%","値下がり待ち 未知実績":"+0.64%","見送り・現金待機":"0.00%"},{"シグナル帯":"中位帯 (Decile 5)","すぐ参入 事前期待":"+0.74%","すぐ参入 未知実績":"+1.43%","値下がり待ち到達目安(-3%/5日)":"-","値下がり待ち 事前期待":"+0.23%","値下がり待ち 未知実績":"+0.41%","見送り・現金待機":"0.00%"},{"シグナル帯":"下位帯 (Decile 1)","すぐ参入 事前期待":"+0.32%","すぐ参入 未知実績":"+0.87%","値下がり待ち到達目安(-3%/5日)":"-","値下がり待ち 事前期待":"+0.21%","値下がり待ち 未知実績":"+0.33%","見送り・現金待機":"0.00%"}])
+    st.dataframe(act_df,width="stretch",hide_index=True)
+    st.caption("※前提・制約：H=20営業日（CSV営業日基準）、往復取引コスト0.20%控除後、リスク調整後効用（LamES=0.5）基準。値下がり待ち到達目安は指値約定率ではなく日次終値ベースの一時到達率の代理指標です。監視220銘柄の生存者ユニバースによる観測指標に基づく参考目安であり、投資助言ではありません。")
     np_sec("銘柄面・需給熱気","突風・値上がり率・アクセス熱気ランキング")
     if os.path.exists(RANK_PATH):
         rdf=pd.read_csv(RANK_PATH)
