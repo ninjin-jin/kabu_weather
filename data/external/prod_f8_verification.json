@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-09",
+  "n_stocks": 220,
+  "feat_counts": {
+    "T1_Once": 25,
+    "Ret20_10": 25,
+    "T3_Risk_Once": 29
+  },
+  "f8_cols": [
+    "f8_cs1",
+    "f8_iqr20",
+    "f8_mvol",
+    "f8_vreg"
+  ],
+  "pit_max_diff": 0.0,
+  "na_count": 0,
+  "t1_exact_match": true,
+  "r20_exact_match": true,
+  "t3_changed": true,
+  "t3_mean_before": 0.43773414778377356,
+  "t3_mean_after": 0.4186836834498506
+}

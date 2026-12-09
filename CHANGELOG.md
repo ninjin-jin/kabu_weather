@@ -184,3 +184,8 @@
 - 既存 `data/weather_log.csv` のみから算出可能な `F7`（市場内部騰落・幅4指標）および `F8`（銘柄間分散・ボラティリティレジーム4指標）をPIT厳守で構築し、`data/external/step1b_daily_feats.csv` へ出力。
 - `backups/phase2_once_baseline_exact.json` とのハッシュ完全一致（`M0_HASH:PASS`）を確認した上で、2022–2026未知テスト（250,420件）同一条件AB比較を実行（`data/external/step1b_ab_report.json`）。
 - 比較結果：`F8`（銘柄間分散・ボラレジーム）単独追加（`M0_F8`）が短期20日上昇（`T1_Once`：PR-AUC 0.3299→0.3371、Top10%的中率 35.13%→35.19%、超過リターン +1.02%→+1.04%）および短期20日下落警戒（`T3_Risk_Once`：PR-AUC 0.4035→0.4224、Top10%的中率 47.22%→50.52%）の全指標を改善し最有力採用候補に確定（`F6b`・`F7`・`M0_All`は不採用）。
+
+## [2026-12-09 17:40] Step 1-C完了＆A案本番反映（T3_Risk_OnceのみF8 29特徴量採用・全7項目検証PASS）
+- `app/exp_step1c_eval.py` にて2022–2026未知テストの年別推移・60日ブロックブートストラップ1,000回95%CI・Phase 5行動別期待値AB比較を実施（`data/external/step1c_final_report.json`）。
+- `T3_Risk_Once`（短期20日下落警戒-5%以下）は `F8` 追加で全5年間の的中率が向上し、ブロックブートストラップ勝率100.0%（PR-AUC差分 95%CI `[+0.0148, +0.0318]`、上位10%的中率差分 `[+1.76%, +4.47%]`）を達成。一方、`T1_Once` と `Ret20_10` は有意差なしのため現行25特徴量を据え置き。
+- A案承認に基づき変更前バックアップ（`backups/prod_before_f8_20261209/`）保全の上、本番推論・検証エンジン `app/prod_prob_eval.py` を実装。`T3_Risk_Once` のみ29特徴量、`T1_Once`・`Ret20_10` は25特徴量を維持し、全220銘柄推論（`data/external/prod_latest_probs.csv`）および全7項目検証（`data/external/prod_f8_verification.json`）に完全合格。
