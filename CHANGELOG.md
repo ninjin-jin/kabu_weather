@@ -141,3 +141,4 @@
 - Evaluated Decile 1..10 ex-ante E[A], U(A), qDip, and out-of-sample 2022-2026 realized returns.
 
 - Phase 4: Integrate Phase 2/3 action-value audit metrics and disclaimers into app/dashboard.py
+- Phase 4 polish: Clarify Top10 hit rate, universe-relative excess return labels, and highlight positive values in red
