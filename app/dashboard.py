@@ -177,27 +177,27 @@ def calc_scores(sub_df):
         score = int(round(max(min(score, 99), 1)))
         rank_label = "★★★ 最重要" if score >= 75 else ("★★☆ 注目" if score >= 62 else ("★☆☆ 中立" if score >= 45 else "⚠️ 警戒"))
         if w_chg >= 12.0 or d_chg >= 7.0:
-            timing_label = "🚨 もう遅い・天井警戒"
+            timing_label = "🚨 全力で利益確定を優先（新規買い厳禁）"
         elif w_chg >= 8.0 or d_chg >= 5.0:
-            timing_label = "🔥 かなり過熱・利確注意"
+            timing_label = "💰 保有株の利益確定を優先（新規買い×）"
         elif 4.0 <= w_chg < 8.0 and d_chg > 0:
-            timing_label = "🚀 まだ間に合う・波乗り中"
+            timing_label = "🚀 今から買っても間に合う（上昇トレンド中）"
         elif 1.5 <= w_chg < 4.0 and d_chg >= -0.5:
-            timing_label = "🟢 ちょうどいい・上昇初期"
+            timing_label = "🟢 今が買い時（上がり始め・高値づかみリスク低）"
         elif w_chg >= 2.5 and d_chg <= 0.0:
-            timing_label = "🔄 一服中・再出発待ち"
+            timing_label = "🔄 次の買い場待ち（上昇途中の小休止）"
         elif -1.0 <= w_chg < 1.5 and score >= 60:
-            timing_label = "🌱 まだ早い・発射待ち"
+            timing_label = "🌱 買うにはまだ早い（追い風あり・動き出し前）"
         else:
-            timing_label = "❄️ まだ触らない・下降中"
+            timing_label = "❄️ 新規買いは見送り（下降トレンド中）"
         base_r = "・".join(reasons[:2]) if reasons else "特段の悪材料なし"
         if d_chg >= 5.0 and score < 45:
             memo = f"【🚨 反落警戒｜保有中なら朝一で利確検討】今日は {d_chg:+.2f}% と急騰して終わったけれど、その後の外部悪化（{"・".join(reasons)}）が直撃！明日の朝は利益確定売りが降ってくる警戒が高い場面。"
-        elif timing_label == "🟢 ちょうどいい・上昇初期":
+        elif timing_label == "🟢 今が買い時（上がり始め・高値づかみリスク低）":
             memo = f"【目安期間：2週間〜1ヶ月｜🎯 利確サイン：週間+8〜12%到達で半分〜7割利確／撤退：直近安値割れ】資金が入り始めた初動（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。高値掴みになりにくく、伸びたときの値幅が大きい。（要因：{base_r}）"
-        elif timing_label == "🚀 まだ間に合う・波乗り中":
+        elif timing_label == "🚀 今から買っても間に合う（上昇トレンド中）":
             memo = f"【目安期間：数日〜2週間｜🎯 利確サイン：週間+9〜12%到達（過熱点灯）で利益確定／撤退：前日終値割れ】すでに強い上昇トレンドが確立（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。勢いに乗れる王道パターン。（要因：{base_r}）"
-        elif timing_label == "🔄 一服中・再出発待ち":
+        elif timing_label == "🔄 次の買い場待ち（上昇途中の小休止）":
             memo = f"【目安期間：1〜3週間｜🎯 利確サイン：直近高値超え後の週間+8%到達／撤退：週間マイナス転落】上昇トレンドの中の小休止（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。再び動き出すのを待つ場面。（要因：{base_r}）"
         elif w_chg >= 12.0 or d_chg >= 7.0:
             memo = f"【🚨 全力利確サイン点灯中｜新規買い厳禁】すでに週間 {w_chg:+.1f}%（昨日比 {d_chg:+.1f}%）と急騰済みで天井警戒圏。保有中なら利益確定を最優先、新規の飛びつきは高値掴みリスク大。"
@@ -252,12 +252,12 @@ def calc_backtest_5pct(df_all):
 
 def render_2row_table(df_sub, accent_bg):
     css='<style>.kw-acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;padding:8px 10px;font-size:13px;border-bottom:1px solid #e2e8f0;transition:background .15s;}.kw-acc summary::-webkit-details-marker{display:none;}.kw-acc summary:hover{background:#f8fafc;}.kw-acc[open] summary{border-bottom:none;background:#f8fafc;}.kw-memo{padding:10px 14px;font-size:14px;color:#1e293b;line-height:1.65;font-weight:500;border-bottom:1px solid #cbd5e1;}</style>'
-    hdr='<div style="display:flex;padding:6px 10px;font-size:12px;font-weight:bold;color:#334155;background:#f1f5f9;border-bottom:2px solid #cbd5e1;"><div style="width:13%;">重要度</div><div style="width:24%;">タイミング</div><div style="width:8%;text-align:right;">スコア</div><div style="width:25%;padding-left:10px;">対象銘柄・業種</div><div style="width:10%;text-align:right;">終値</div><div style="width:10%;text-align:right;">昨日比</div><div style="width:10%;text-align:right;">先週比</div></div>'
+    hdr='<div style="display:flex;padding:6px 10px;font-size:12px;font-weight:bold;color:#334155;background:#f1f5f9;border-bottom:2px solid #cbd5e1;"><div style="width:11%;">重要度</div><div style="width:28%;">今の行動目安</div><div style="width:6%;text-align:right;">スコア</div><div style="width:25%;padding-left:10px;">対象銘柄・業種</div><div style="width:10%;text-align:right;">終値</div><div style="width:10%;text-align:right;">昨日比</div><div style="width:10%;text-align:right;">先週比</div></div>'
     h=[css+'<div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:14px;font-family:sans-serif;"><div style="min-width:680px;">'+hdr]
     for _,r in df_sub.iterrows():
         dc='#dc2626' if r['昨日比(%)']>0 else ('#2563eb' if r['昨日比(%)']<0 else '#475569')
         wc='#dc2626' if r['先週比(%)']>0 else ('#2563eb' if r['先週比(%)']<0 else '#475569')
-        row_html='<div style="width:13%;font-weight:bold;">'+str(r['重要度'])+'</div><div style="width:24%;">'+str(r['タイミング'])+'</div><div style="width:8%;text-align:right;font-weight:bold;">'+str(r['合致スコア'])+'</div><div style="width:25%;padding-left:10px;font-weight:bold;">'+str(r['対象銘柄・業種'])+' <span style="font-size:10px;color:#94a3b8;">▼</span></div><div style="width:10%;text-align:right;">'+str(r['終値(円)'])+'</div><div style="width:10%;text-align:right;color:'+dc+';font-weight:bold;">'+f"{r['昨日比(%)']:+.2f}%"+'</div><div style="width:10%;text-align:right;color:'+wc+';font-weight:bold;">'+f"{r['先週比(%)']:+.2f}%"+'</div>'
+        row_html='<div style="width:11%;font-weight:bold;">'+str(r['重要度'])+'</div><div style="width:28%;">'+str(r['タイミング'])+'</div><div style="width:6%;text-align:right;font-weight:bold;">'+str(r['合致スコア'])+'</div><div style="width:25%;padding-left:10px;font-weight:bold;">'+str(r['対象銘柄・業種'])+' <span style="font-size:10px;color:#94a3b8;">▼</span></div><div style="width:10%;text-align:right;">'+str(r['終値(円)'])+'</div><div style="width:10%;text-align:right;color:'+dc+';font-weight:bold;">'+f"{r['昨日比(%)']:+.2f}%"+'</div><div style="width:10%;text-align:right;color:'+wc+';font-weight:bold;">'+f"{r['先週比(%)']:+.2f}%"+'</div>'
         h.append('<details class="kw-acc"><summary>'+row_html+'</summary><div class="kw-memo" style="background:'+accent_bg+';">💬 '+str(r['明日の作戦メモ'])+'</div></details>')
     h.append('</div></div>')
     st.markdown(''.join(h),unsafe_allow_html=True)
@@ -294,13 +294,13 @@ if True:
     lead_b=f"外部環境では米国半導体株指数が昨日比{s_val:+.2f}%、ドル円は{fx_val:.2f}円で推移。個別銘柄では『{top_t_name}』が先週比{top_t_w:+.2f}%と最も強い資金流入を集め、業種別では『{top_s_name}』（先週比{top_s_w:+.2f}%）が相場を牽引している。"
     st.markdown(f"""<div class=np-lead><div style="font-size:12.5px;color:#64748b;font-weight:400;margin-bottom:4px;">判断の理由・市場の風向き</div><div class=np-lead-h>{lead_h}</div><div class=np-lead-b>{lead_b}</div></div>""",unsafe_allow_html=True)
     np_sec("今日の厳選候補","高値づかみ回避リスト（追い風あり・まだ過熱していない銘柄）")
-    st.markdown("<div style='font-size:13.5px;color:#334155;margin:-4px 0 10px 0;line-height:1.6;'>下の「注目候補 TOP10」から、<b>すでに急騰しすぎた天井警戒銘柄</b>や<b>下降中の銘柄</b>を自動で除外し、今からでも検討しやすい「上昇の初動・波乗り中（スコア70点以上）」だけを残した厳選リストです。<b>【想定保有期間の目安：短期〜中期（1週間〜1ヶ月前後）】</b>※数年持つ長期投資用ではありません。（観測指標に基づく参考目安）</div>",unsafe_allow_html=True)
-    pk=rank_df[(rank_df["合致スコア"]>=70)&(rank_df["タイミング"].str.contains("上昇初期|波乗り中",na=False))].copy()
+    st.markdown("<div style='font-size:13.5px;color:#334155;margin:-4px 0 10px 0;line-height:1.6;'>下の「注目候補 TOP10」から、<b>すでに急騰しすぎた天井警戒銘柄</b>や<b>下降中の銘柄</b>を自動で除外し、今からでも検討しやすい「今が買い時・今から買っても間に合う（スコア70点以上）」だけを残した厳選リストです。<b>【想定保有期間の目安：短期〜中期（1週間〜1ヶ月前後）】</b>※数年持つ長期投資用ではありません。（観測指標に基づく参考目安）</div>",unsafe_allow_html=True)
+    pk=rank_df[(rank_df["合致スコア"]>=70)&(rank_df["タイミング"].str.contains("今が買い時|今から買っても間に合う",na=False))].copy()
     if len(pk)>0:
         st.success(f"現在、過熱感なく追い風が吹いている候補が {len(pk)} 銘柄あります（各行をタップすると理由が開きます）")
         render_2row_table(pk,"#f0fdf4")
     else:
-        st.info("本日、過熱感なく追い風が吹いている候補（スコア70点以上・上昇初期/波乗り中）はありません。無理に動かず様子見が合理的です。")
+        st.info("本日、過熱感なく追い風が吹いている候補（スコア70点以上・今が買い時/今から買っても間に合う）はありません。無理に動かず様子見が合理的です。")
     np_sec("結論①・注目候補","明日の注目候補 TOP10（タップで理由を展開）")
     render_2row_table(top10,"#fef2f2")
     np_sec("結論②・警戒候補","明日の警戒候補 WORST10（タップで理由を展開）")
@@ -371,7 +371,7 @@ if True:
         cb1.metric("🔥 +5%以上 急騰達成率",f"{bt_res[chr(115)+chr(117)+chr(114)+chr(103)+chr(101)+chr(95)+chr(114)+chr(97)+chr(116)+chr(101)]:.1f}%",f"対象 {bt_res[chr(116)+chr(111)+chr(116)+chr(97)+chr(108)]}件")
         cb2.metric("📈 1週間以内の最高上昇平均",f"{bt_res[chr(97)+chr(118)+chr(103)+chr(95)+chr(109)+chr(97)+chr(120)]:+.2f}%")
         cb3.metric("🔴 一度でもプラス圏になった確率",f"{bt_res[chr(112)+chr(108)+chr(117)+chr(115)+chr(95)+chr(114)+chr(97)+chr(116)+chr(101)]:.1f}%")
-        st.write(f"・**🟢 ちょうどいい・上昇初期** の+5%急騰率：**{bt_res[chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(115)+chr(114)]:.1f}%**（対象 {bt_res[chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(110)]}件）　／　**🚀 まだ間に合う・波乗り中** の+5%急騰率：**{bt_res[chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(115)+chr(114)]:.1f}%**（対象 {bt_res[chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(110)]}件）")
+        st.write(f"・**🟢 今が買い時（上がり始め・高値づかみリスク低）** の+5%急騰率：**{bt_res[chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(115)+chr(114)]:.1f}%**（対象 {bt_res[chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(110)]}件）　／　**🚀 今から買っても間に合う（上昇トレンド中）** の+5%急騰率：**{bt_res[chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(115)+chr(114)]:.1f}%**（対象 {bt_res[chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(110)]}件）")
     np_sec("分析面・答え合わせ","過去TOP10銘柄の短期〜長期 成績検証（翌日・1ヶ月・3ヶ月・半年・9ヶ月・1年）")
     all_dates_sorted=sorted(df["日付"].unique())
     if selected_date in all_dates_sorted:
