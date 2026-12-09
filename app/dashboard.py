@@ -196,7 +196,7 @@ def calc_scores(sub_df):
         elif timing_label == "🟢 絶好の買い場（上がり始めの初動・一番お得）":
             memo = f"【目安期間：2週間〜1ヶ月｜🎯 利確サイン：週間+8〜12%到達で半分〜7割利確／撤退：直近安値割れ】資金が入り始めた初動（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。高値掴みになりにくく、伸びたときの値幅が大きい。（要因：{base_r}）"
         elif timing_label == "🚀 順張り買い（すでに上昇中・勢いに乗る）":
-            memo = f"【目安期間：数日〜2週間｜🎯 利確サイン：週間+9〜12%到達（過熱点灯）で利益確定／撤退：前日終値割れ】すでに強い上昇トレンドが確立（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。勢いに乗れる王道パターン。（要因：{base_r}）"
+            memo = f"【目安期間：数日〜2週間｜🎯 利確サイン：週間+9〜12%到達（過熱点灯）で利益確定／撤退：前日終値割れ】すでに強い上昇トレンドが確立（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。勢いに乗れる一方、すでに上昇途中のため短期決戦になりやすく、反落時の早めの利確・撤退判断が必要です。（要因：{base_r}）"
         elif timing_label == "🔄 次の買い場待ち（上昇途中の小休止）":
             memo = f"【目安期間：1〜3週間｜🎯 利確サイン：直近高値超え後の週間+8%到達／撤退：週間マイナス転落】上昇トレンドの中の小休止（週{w_chg:+.1f}%／昨日{d_chg:+.1f}%）。再び動き出すのを待つ場面。（要因：{base_r}）"
         elif w_chg >= 12.0 or d_chg >= 7.0:
@@ -294,8 +294,10 @@ if True:
     lead_b=f"外部環境では米国半導体株指数が昨日比{s_val:+.2f}%、ドル円は{fx_val:.2f}円で推移。個別銘柄では『{top_t_name}』が先週比{top_t_w:+.2f}%と最も強い資金流入を集め、業種別では『{top_s_name}』（先週比{top_s_w:+.2f}%）が相場を牽引している。"
     st.markdown(f"""<div class=np-lead><div style="font-size:12.5px;color:#64748b;font-weight:400;margin-bottom:4px;">判断の理由・市場の風向き</div><div class=np-lead-h>{lead_h}</div><div class=np-lead-b>{lead_b}</div></div>""",unsafe_allow_html=True)
     np_sec("今日の厳選候補","高値づかみ回避リスト（追い風あり・まだ過熱していない銘柄）")
-    st.markdown("<div style='font-size:13.5px;color:#334155;margin:-4px 0 10px 0;line-height:1.6;'>下の「注目候補 TOP10」から、<b>すでに急騰しすぎた天井警戒銘柄</b>や<b>下降中の銘柄</b>を自動で除外し、今からでも検討しやすい「絶好の買い場（初動）・順張り買い（上昇中）（スコア70点以上）」だけを残した厳選リストです。<b>【想定保有期間の目安：短期〜中期（1週間〜1ヶ月前後）】</b>※数年持つ長期投資用ではありません。（観測指標に基づく参考目安）</div>",unsafe_allow_html=True)
+    st.markdown("<div style='font-size:13.5px;color:#334155;margin:-4px 0 10px 0;line-height:1.6;'>下の「注目候補 TOP10」から、<b>すでに急騰しすぎた天井警戒銘柄</b>や<b>下降中の銘柄</b>を自動で除外し、今からでも検討しやすい「絶好の買い場（初動）・順張り買い（上昇中）（スコア70点以上）」だけを残した厳選リストです。<b>【優先順位】迷ったら「🟢 絶好の買い場（初動）」を優先してください。</b>「🚀 順張り買い」はすでに上昇途中のため、<b>数日〜2週間の短期決戦（早めの利確・撤退判断が必要）</b>になりやすい特徴があります。※数年持つ長期投資用ではありません。（観測指標に基づく参考目安）</div>",unsafe_allow_html=True)
     pk=rank_df[(rank_df["合致スコア"]>=70)&(rank_df["タイミング"].str.contains("絶好の買い場|順張り買い",na=False))].copy()
+    pk["_prio"]=pk["タイミング"].apply(lambda x:0 if "絶好の買い場" in str(x) else 1)
+    pk=pk.sort_values(["_prio","合致スコア"],ascending=[True,False]).drop(columns=["_prio"])
     if len(pk)>0:
         st.success(f"現在、過熱感なく追い風が吹いている候補が {len(pk)} 銘柄あります（各行をタップすると理由が開きます）")
         render_2row_table(pk,"#f0fdf4")

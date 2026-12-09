@@ -160,3 +160,4 @@
   - Added explicit holding periods and take-profit/stop-loss exit signals to all timing categories in app/dashboard.py.
   - Widened action column and updated timing labels to plain-meaning descriptions in app/dashboard.py.
   - Differentiated initial breakout buy vs momentum trend buy labels in app/dashboard.py.
+  - Prioritized initial breakout buys in curated pickup sorting and added short-term battle risk notes for momentum buys in app/dashboard.py.
