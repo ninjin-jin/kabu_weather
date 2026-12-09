@@ -289,13 +289,14 @@ if True:
     lead_h=f"米半導体{s_val:+.2f}%、日本ハイテクに{wind_dir} ― 資金は『{top_s_name}』へ集中"
     lead_b=f"外部環境では米国半導体株指数が昨日比{s_val:+.2f}%、ドル円は{fx_val:.2f}円で推移。個別銘柄では『{top_t_name}』が先週比{top_t_w:+.2f}%と最も強い資金流入を集め、業種別では『{top_s_name}』（先週比{top_s_w:+.2f}%）が相場を牽引している。"
     st.markdown(f"""<div class=np-lead><div style="font-size:12.5px;color:#64748b;font-weight:400;margin-bottom:4px;">判断の理由・市場の風向き</div><div class=np-lead-h>{lead_h}</div><div class=np-lead-b>{lead_b}</div></div>""",unsafe_allow_html=True)
-    np_sec("今日の結論","条件合致ピックアップ（スコア70点以上 ＋ 上昇初期・波乗り中のみ抽出）")
+    np_sec("今日の厳選候補","高値づかみ回避リスト（追い風あり・まだ過熱していない銘柄）")
+    st.markdown("<div style='font-size:13.5px;color:#334155;margin:-4px 0 10px 0;line-height:1.6;'>下の「注目候補 TOP10」から、<b>すでに急騰しすぎた天井警戒銘柄</b>や<b>下降中の銘柄</b>を自動で除外し、今からでも検討しやすい「上昇の初動・波乗り中（スコア70点以上）」だけを残した厳選リストです。（観測指標に基づく参考目安）</div>",unsafe_allow_html=True)
     pk=rank_df[(rank_df["合致スコア"]>=70)&(rank_df["タイミング"].str.contains("上昇初期|波乗り中",na=False))].copy()
     if len(pk)>0:
-        st.success(f"【参考目安】条件を満たす候補が {len(pk)} 銘柄あります（高値づかみ警戒銘柄は除外済み）")
+        st.success(f"現在、過熱感なく追い風が吹いている候補が {len(pk)} 銘柄あります（各行をタップすると理由が開きます）")
         render_2row_table(pk,"#f0fdf4")
     else:
-        st.info("【参考目安】本日、スコア70点以上かつタイミング良好（上昇初期・波乗り中）の候補はありません。無理に動かず様子見が合理的です。")
+        st.info("本日、過熱感なく追い風が吹いている候補（スコア70点以上・上昇初期/波乗り中）はありません。無理に動かず様子見が合理的です。")
     np_sec("結論①・注目候補","明日の注目候補 TOP10（タップで理由を展開）")
     render_2row_table(top10,"#fef2f2")
     np_sec("結論②・警戒候補","明日の警戒候補 WORST10（タップで理由を展開）")
