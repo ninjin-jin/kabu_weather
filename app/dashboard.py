@@ -63,8 +63,21 @@ sectors=day_df[day_df["カテゴリ"]=="業種ETF"].sort_values("先週比(%)",a
 v_val=float(m.loc["恐怖指数連動(VIXY)","昨日比(%)"]) if "恐怖指数連動(VIXY)" in m.index else 0.0
 s_val=float(m.loc["米国半導体(SOXX)","昨日比(%)"]) if "米国半導体(SOXX)" in m.index else 0.0
 fx_val=float(m.loc["ドル円(USD/JPY)","現在値"]) if "ドル円(USD/JPY)" in m.index else 0.0
-nk_val=float(m.loc["日経平均株価","現在値"]) if "日経平均株価" in m.index else 0.0
-nk_chg=float(m.loc["日経平均株価","昨日比(%)"]) if "日経平均株価" in m.index else 0.0
+@st.cache_data(ttl=1800,show_spinner=False)
+def fetch_n225_live():
+    try:
+        import yfinance as yf
+        h=yf.Ticker("^N225").history(period="5d")
+        if len(h).__ge__(2):
+            c0,c1=float(h["Close"].iloc[-1]),float(h["Close"].iloc[-2])
+            return c0,(c0-c1)/c1*100.0
+    except Exception:
+        pass
+    return 0.0,0.0
+if "日経平均株価" in m.index and float(m.loc["日経平均株価","現在値"]).__gt__(0):
+    nk_val,nk_chg=float(m.loc["日経平均株価","現在値"]),float(m.loc["日経平均株価","昨日比(%)"])
+else:
+    nk_val,nk_chg=fetch_n225_live()
 def c_jp(val):
     return "#dc2626" if val.real.__gt__(0) else ("#2563eb" if val.real.__lt__(0) else "#111827")
 nk_col=c_jp(nk_chg)
@@ -73,7 +86,25 @@ v_col="#2563eb" if v_val.__ge__(3.0) else "#dc2626"
 v_txt="⚠️ 警戒風" if v_val.__ge__(3.0) else "☀️ 穏やか"
 top_s_txt=f"{sectors.iloc[0][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),"" )} ({sectors.iloc[0][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
 bot_s_txt=f"{sectors.iloc[-1][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),"" )} ({sectors.iloc[-1][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
-st.markdown(f"""<div class=np-mast><div class=np-meta><span>発行日：{selected_date} ｜ {db_mode}（全{len(dates):,}日収録）</span><span>日本株 気象観測・市場分析紙</span></div><div class=np-title>日本株 気象観測新聞</div><div class=np-sub>KABU WEATHER DAILY ― 市場の風向き・資金循環・過去20年検証</div></div>""",unsafe_allow_html=True)
+h_col1,h_col2=st.columns([4,1])
+with h_col2:
+    if st.button("🔄 最新データを観測",type="primary",width="stretch",key="top_obs_btn"):
+        pbar=st.progress(0,text="0% - 観測準備中...")
+        try:
+            weather_main.update_prices_only(progress_cb=lambda p,t:pbar.progress(p,text=t))
+            pbar.progress(50,text="50% - ニュース取得中...")
+            news_sensor.fetch_news()
+            pbar.progress(75,text="75% - ランキング取得中...")
+            ranking_sensor.fetch_rankings()
+            pbar.progress(90,text="90% - IPO情報取得中...")
+            ipo_sensor.fetch_ipo()
+            st.cache_data.clear()
+            pbar.progress(100,text="100% - 完了！")
+        except Exception as e:
+            st.error(f"更新エラー: {e}")
+        st.rerun()
+with h_col1:
+    st.markdown(f"""<div class=np-mast><div class=np-meta><span>発行日：{selected_date} ｜ {db_mode}（全{len(dates):,}日収録）</span><span>日本株 気象観測・市場分析紙</span></div><div class=np-title>日本株 気象観測新聞</div><div class=np-sub>KABU WEATHER DAILY ― 市場の風向き・資金循環・過去20年検証</div></div>""",unsafe_allow_html=True)
 st.markdown(f"""<div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #111827;border-bottom:2px solid #111827;background:#ffffff;margin-bottom:12px;font-size:13px;"><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">日経平均株価</div><div style="font-size:16px;font-weight:900;color:{nk_col};">{nk_val:,.0f}円 ({nk_chg:+.2f}%)</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">米半導体(SOXX) / 為替</div><div style="font-size:16px;font-weight:900;color:{s_col};">{s_val:+.2f}% / {fx_val:.2f}円</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">全体地合い (VIXY)</div><div style="font-size:16px;font-weight:900;color:{v_col};">{v_txt} ({v_val:+.2f}%)</div></div><div style="padding:8px 10px;"><div style="font-size:11px;color:#4b5563;font-weight:700;">業種トップ / ワースト</div><div style="font-size:13px;font-weight:800;"><span style="color:#dc2626;">▲{top_s_txt}</span> / <span style="color:#2563eb;">▼{bot_s_txt}</span></div></div></div>""",unsafe_allow_html=True)
 whale_plus=[]
 try:
