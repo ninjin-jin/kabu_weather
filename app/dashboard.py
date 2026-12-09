@@ -219,11 +219,11 @@ with st.expander("🧭 明日の気象合致度ランキング（重要度・タ
     for idx_r, r_item in top10.iterrows():
         nw = fetch_stock_news(r_item["検索名"])
         if nw:
-            top10.at[idx_r, "明日の作戦メモ"] += f"{lt}br{gt}{lt}span style="color:#0f766e;font-size:12px;"{gt}📰 最新ニュース材料：{nw}{lt}/span{gt}"
+            top10.at[idx_r, "明日の作戦メモ"] += f"{lt}br{gt}{lt}span style='color:#0f766e;font-size:12px;'{gt}📰 最新ニュース材料：{nw}{lt}/span{gt}"
     for idx_r, r_item in bot10.iterrows():
         nw = fetch_stock_news(r_item["検索名"])
         if nw:
-            bot10.at[idx_r, "明日の作戦メモ"] += f"{lt}br{gt}{lt}span style="color:#991b1b;font-size:12px;"{gt}📰 最新ニュース材料：{nw}{lt}/span{gt}"
+            bot10.at[idx_r, "明日の作戦メモ"] += f"{lt}br{gt}{lt}span style='color:#991b1b;font-size:12px;'{gt}📰 最新ニュース材料：{nw}{lt}/span{gt}"
 
     all_dates_sorted = sorted(df["日付"].unique())
     if selected_date in all_dates_sorted and all_dates_sorted.index(selected_date) > 0:
