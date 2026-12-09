@@ -151,3 +151,4 @@
   - Removed all duplicate sections (TOP10/WORST10 tables and bottom news list) in app/dashboard.py.
   - Added plain-Japanese interpretation lines to the top 4-column summary bar in app/dashboard.py.
   - Separated US Semiconductor and USD/JPY into distinct columns (5-column layout) and clarified actionable market impacts in app/dashboard.py.
+  - Enhanced typography hierarchy (font sizes, weights, and contrast) across dashboard.py.
