@@ -244,7 +244,7 @@ with st.expander("🧭 明日の気象合致度ランキング（重要度・タ
                 best_item = max(hits, key=lambda x: x[1])
                 with st.expander(f"🎯 【答え合わせ】前回（{prev_d}）のTOP10は今日どうなった？ → 平均 {avg_ret:+.2f}%（勝率 {win_cnt}/{len(hits)}勝）", expanded=False):
                     st.write(f"🏆 最も伸びた銘柄：**{best_item[0]}（{best_item[1]:+.2f}%）** ／ TOP10平均騰落率：**{avg_ret:+.2f}%**")
-                    st.dataframe(pd.DataFrame(hits, columns=["前回TOP10銘柄", "本日の騰落率(%)"]), width="stretch", hide_index=True)
+                    df_hits = pd.DataFrame(hits, columns=["前回TOP10銘柄", "本日の騰落率(%)"]); st.dataframe(df_hits.style.map(lambda v: "color: #dc2626; font-weight: bold;" if v > 0 else ("color: #2563eb; font-weight: bold;" if v < 0 else ""), subset=["本日の騰落率(%)"]).format({"本日の騰落率(%)": "{:+.2f}%"}), width="stretch", hide_index=True)
 
     @st.cache_data(ttl=3600, show_spinner=False)
     def calc_backtest_5pct(df_all):
@@ -263,7 +263,7 @@ with st.expander("🧭 明日の気象合致度ランキング（重要度・タ
         surge_rate = (top_picks["max_gain_5d"] >= 5.0).mean() * 100.0
         plus_rate = (top_picks["max_gain_5d"] > 0.0).mean() * 100.0
         avg_max = top_picks["max_gain_5d"].mean()
-        init_picks = top_picks[top_picks["先週比(%)"].between(1.5, 3.99) * (top_picks["昨日比(%)"] >= -0.5)]
+        init_picks = valid[(valid["score"] >= 65) * valid["先週比(%)"].between(1.5, 3.99) * (valid["昨日比(%)"] >= -0.5)]
         ride_picks = top_picks[top_picks["先週比(%)"].between(4.0, 7.99) * (top_picks["昨日比(%)"] > 0)]
         init_sr = (init_picks["max_gain_5d"] >= 5.0).mean() * 100.0 if not init_picks.empty else 0.0
         ride_sr = (ride_picks["max_gain_5d"] >= 5.0).mean() * 100.0 if not ride_picks.empty else 0.0
