@@ -41,7 +41,7 @@ db_mode="ローカル20年DB" if os.path.basename(CSV_PATH)=="weather_log.csv" e
 st.sidebar.markdown("### 🗞️ 紙面設定・データ")
 selected_date=st.sidebar.selectbox("📅 発行日（観測日）を選択",dates)
 day_df=df[df["日付"]==selected_date]
-st.sidebar.markdown(f"**接続DB:** {db_mode}{nl}{nl}**収録日数:** {len(dates):,}日分{nl}{nl}**監視銘柄:** {len(day_df)}銘柄")
+st.sidebar.markdown(f"**接続DB:** {db_mode}\n\n**収録日数:** {len(dates):,}日分\n\n**監視銘柄:** {len(day_df)}銘柄")
 if st.sidebar.button("🔄 最新紙面を更新（全センサー観測）",type="primary",width="stretch"):
     pbar=st.sidebar.progress(0,text="0% - 観測準備中...")
     try:
