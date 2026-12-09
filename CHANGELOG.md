@@ -142,3 +142,8 @@
 
 - Phase 4: Integrate Phase 2/3 action-value audit metrics and disclaimers into app/dashboard.py
 - Phase 4 polish: Clarify Top10 hit rate, universe-relative excess return labels, and highlight positive values in red
+
+- Phase 5 & 1-Page UI Refactor (2026-12-09):
+  - Created and executed standalone Phase 5 action-value evaluation script (app/phase5_action_eval.py) for 220 stocks.
+  - Converted dashboard from 5-tab layout to 1-page vertical scroll with explicit Japan/US labels and conclusion-first order (backup: backups/dashboard_before_1page_20261209.py).
+  - Fixed today conclusion dataframe reference and column names in app/dashboard.py (2026-12-09).
