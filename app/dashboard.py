@@ -226,25 +226,50 @@ with st.expander("🧭 明日の気象合致度ランキング（重要度・タ
             bot10.at[idx_r, "明日の作戦メモ"] += f"{lt}br{gt}{lt}span style='color:#991b1b;font-size:12px;'{gt}📰 最新ニュース材料：{nw}{lt}/span{gt}"
 
     all_dates_sorted = sorted(df["日付"].unique())
-    if selected_date in all_dates_sorted and all_dates_sorted.index(selected_date) > 0:
-        prev_d = all_dates_sorted[all_dates_sorted.index(selected_date) - 1]
-        prev_df = df[df["日付"] == prev_d]
-        prev_targets = prev_df[prev_df["カテゴリ"].isin(["業種ETF"]) | prev_df["カテゴリ"].str.startswith("テーマ")].copy()
-        if not prev_targets.empty:
-            prev_top10 = calc_scores(prev_targets).head(10)
-            today_map = dict(zip(day_df["コード"], day_df["昨日比(%)"]))
-            hits = []
-            for _, pr in prev_top10.iterrows():
-                c = pr["コード"]
-                if c in today_map:
-                    hits.append((pr["対象銘柄・業種"], float(today_map[c])))
-            if hits:
-                avg_ret = sum(x[1] for x in hits) / len(hits)
-                win_cnt = sum(1 for x in hits if x[1] > 0)
-                best_item = max(hits, key=lambda x: x[1])
-                with st.expander(f"🎯 【答え合わせ】前回（{prev_d}）のTOP10は今日どうなった？ → 平均 {avg_ret:+.2f}%（勝率 {win_cnt}/{len(hits)}勝）", expanded=False):
-                    st.write(f"🏆 最も伸びた銘柄：**{best_item[0]}（{best_item[1]:+.2f}%）** ／ TOP10平均騰落率：**{avg_ret:+.2f}%**")
-                    df_hits = pd.DataFrame(hits, columns=["前回TOP10銘柄", "本日の騰落率(%)"]); st.dataframe(df_hits.style.map(lambda v: "color: #dc2626; font-weight: bold;" if v > 0 else ("color: #2563eb; font-weight: bold;" if v < 0 else ""), subset=["本日の騰落率(%)"]).format({"本日の騰落率(%)": "{:+.2f}%"}), width="stretch", hide_index=True)
+    if selected_date in all_dates_sorted:
+        cur_idx = all_dates_sorted.index(selected_date)
+        today_close_map = dict(zip(day_df["コード"], day_df["現在値"].astype(float)))
+        today_chg_map = dict(zip(day_df["コード"], day_df["昨日比(%)"].astype(float)))
+        horizons = [("📅 翌日(前回)", 1, True), ("🗓️ 1ヶ月前", 20, False), ("🗓️ 3ヶ月前", 60, False), ("🗓️ 半年(6ヶ月前)", 125, False), ("🗓️ 9ヶ月前", 185, False), ("🗓️ 1年前", 250, False)]
+        avail_h = [(lbl, off, is_1d) for lbl, off, is_1d in horizons if cur_idx >= off]
+        if avail_h:
+            prev_d1 = all_dates_sorted[cur_idx - 1]
+            p1_df = df[df["日付"] == prev_d1]
+            p1_t = p1_df[p1_df["カテゴリ"].isin(["業種ETF"]) + p1_df["カテゴリ"].str.startswith("テーマ")].copy()
+            hdr_txt = f"🎯 【短期〜長期 答え合わせ】過去TOP10銘柄を今日（{selected_date}）まで持っていたら？（翌日・1ヶ月・3ヶ月・半年・9ヶ月・1年）"
+            if not p1_t.empty:
+                p1_top = calc_scores(p1_t).head(10)
+                h1 = [float(today_chg_map[c]) for c in p1_top["コード"] if c in today_chg_map]
+                if h1:
+                    hdr_txt = f"🎯 【短期〜長期 答え合わせ】前回TOP10は今日 {sum(h1)/len(h1):+.2f}%（勝率 {sum(1 for x in h1 if x>0)}/{len(h1)}勝）｜1ヶ月〜1年後の成績も確認"
+            with st.expander(hdr_txt, expanded=False):
+                htabs = st.tabs([x[0] for x in avail_h])
+                for htab, (lbl, off, is_1d) in zip(htabs, avail_h):
+                    with htab:
+                        past_d = all_dates_sorted[cur_idx - off]
+                        past_df = df[df["日付"] == past_d]
+                        past_t = past_df[past_df["カテゴリ"].isin(["業種ETF"]) + past_df["カテゴリ"].str.startswith("テーマ")].copy()
+                        if not past_t.empty:
+                            past_top = calc_scores(past_t).head(10)
+                            res_rows = []
+                            for _, pr in past_top.iterrows():
+                                c = pr["コード"]
+                                p_close = float(pr["終値(円)"].replace("円", "").replace(",", ""))
+                                if is_1d and c in today_chg_map:
+                                    ret_pct = float(today_chg_map[c])
+                                    c_now = today_close_map.get(c, p_close)
+                                    res_rows.append({"当時のTOP10銘柄": pr["対象銘柄・業種"], "当時終値": f"{p_close:,.0f}円", "本日終値": f"{c_now:,.0f}円", "騰落率(%)": ret_pct})
+                                elif (not is_1d) and c in today_close_map and p_close > 0:
+                                    c_now = today_close_map[c]
+                                    ret_pct = (c_now - p_close) / p_close * 100.0
+                                    res_rows.append({"当時のTOP10銘柄": pr["対象銘柄・業種"], "当時終値": f"{p_close:,.0f}円", "本日終値": f"{c_now:,.0f}円", "騰落率(%)": ret_pct})
+                            if res_rows:
+                                df_r = pd.DataFrame(res_rows)
+                                avg_r = df_r["騰落率(%)"].mean()
+                                win_r = int((df_r["騰落率(%)"] > 0).sum())
+                                best_r = df_r.loc[df_r["騰落率(%)"].idxmax()]
+                                st.write(f"📌 基準日：**{past_d}** → 本日：**{selected_date}** ｜ 平均騰落率：**{avg_r:+.2f}%** ｜ 勝率：**{win_r}/{len(df_r)}勝** ｜ 最高：**{best_r['当時のTOP10銘柄']}（{best_r['騰落率(%)']:+.2f}%）**")
+                                st.dataframe(df_r.style.map(lambda v: "color: #dc2626; font-weight: bold;" if v > 0 else ("color: #2563eb; font-weight: bold;" if v < 0 else ""), subset=["騰落率(%)"]).format({"騰落率(%)": "{:+.2f}%"}), width="stretch", hide_index=True)
 
     @st.cache_data(ttl=3600, show_spinner=False)
     def calc_backtest_5pct(df_all):
