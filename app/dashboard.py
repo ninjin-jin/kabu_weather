@@ -71,8 +71,8 @@ nk_col=c_jp(nk_chg)
 s_col=c_jp(s_val)
 v_col="#2563eb" if v_val.__ge__(3.0) else "#dc2626"
 v_txt="⚠️ 警戒風" if v_val.__ge__(3.0) else "☀️ 穏やか"
-top_s_txt=f"{sectors.iloc[0][chr(39)+chr(21517)+chr(31216)+chr(39)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),chr(39)+chr(39))} ({sectors.iloc[0][chr(39)+chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)+chr(39)]:+.1f}%)" if not sectors.empty else "-"
-bot_s_txt=f"{sectors.iloc[-1][chr(39)+chr(21517)+chr(31216)+chr(39)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),chr(39)+chr(39))} ({sectors.iloc[-1][chr(39)+chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)+chr(39)]:+.1f}%)" if not sectors.empty else "-"
+top_s_txt=f"{sectors.iloc[0][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),)} ({sectors.iloc[0][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
+bot_s_txt=f"{sectors.iloc[-1][chr(21517)+chr(31216)].replace(chr(12304)+chr(26989)+chr(31278)+chr(12305),)} ({sectors.iloc[-1][chr(20808)+chr(36913)+chr(27604)+chr(40)+chr(37)+chr(41)]:+.1f}%)" if not sectors.empty else "-"
 st.markdown(f"""<div class=np-mast><div class=np-meta><span>発行日：{selected_date} ｜ {db_mode}（全{len(dates):,}日収録）</span><span>日本株 気象観測・市場分析紙</span></div><div class=np-title>日本株 気象観測新聞</div><div class=np-sub>KABU WEATHER DAILY ― 市場の風向き・資金循環・過去20年検証</div></div>""",unsafe_allow_html=True)
 st.markdown(f"""<div style="display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #111827;border-bottom:2px solid #111827;background:#ffffff;margin-bottom:12px;font-size:13px;"><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">日経平均株価</div><div style="font-size:16px;font-weight:900;color:{nk_col};">{nk_val:,.0f}円 ({nk_chg:+.2f}%)</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">米半導体(SOXX) / 為替</div><div style="font-size:16px;font-weight:900;color:{s_col};">{s_val:+.2f}% / {fx_val:.2f}円</div></div><div style="padding:8px 10px;border-right:1px solid #cbd5e1;"><div style="font-size:11px;color:#4b5563;font-weight:700;">全体地合い (VIXY)</div><div style="font-size:16px;font-weight:900;color:{v_col};">{v_txt} ({v_val:+.2f}%)</div></div><div style="padding:8px 10px;"><div style="font-size:11px;color:#4b5563;font-weight:700;">業種トップ / ワースト</div><div style="font-size:13px;font-weight:800;"><span style="color:#dc2626;">▲{top_s_txt}</span> / <span style="color:#2563eb;">▼{bot_s_txt}</span></div></div></div>""",unsafe_allow_html=True)
 whale_plus=[]
@@ -245,7 +245,7 @@ with p_m1:
                 with [nc1,nc2,nc3][idx]:
                     st.markdown(f"**{cat}**")
                     for _,r in day_news[day_news["カテゴリ"]==cat].head(3).iterrows():
-                        st.markdown(f"・[{r[chr(39)+chr(12479)+chr(12452)+chr(12488)+chr(12523)+chr(39)]}]({r[chr(39)+chr(12522)+chr(12531)+chr(12463)+chr(39)]})")
+                        st.markdown(f"・[{r[chr(12479)+chr(12452)+chr(12488)+chr(12523)]}]({r[chr(12522)+chr(12531)+chr(12463)]})")
 with p_m2:
     np_sec("市況面・図表","業種ETF ＆ 注目上位・下位銘柄の騰落比較グラフ")
     top_bot_themes=pd.concat([themes.head(15),themes.tail(15)]).drop_duplicates()
@@ -287,10 +287,10 @@ with p_m4:
     bt_res=calc_backtest_5pct(df)
     if bt_res:
         cb1,cb2,cb3=st.columns(3)
-        cb1.metric("🔥 +5%以上 急騰達成率",f"{bt_res[chr(39)+chr(115)+chr(117)+chr(114)+chr(103)+chr(101)+chr(95)+chr(114)+chr(97)+chr(116)+chr(101)+chr(39)]:.1f}%",f"対象 {bt_res[chr(39)+chr(116)+chr(111)+chr(116)+chr(97)+chr(108)+chr(39)]}件")
-        cb2.metric("📈 1週間以内の最高上昇平均",f"{bt_res[chr(39)+chr(97)+chr(118)+chr(103)+chr(95)+chr(109)+chr(97)+chr(120)+chr(39)]:+.2f}%")
-        cb3.metric("🔴 一度でもプラス圏になった確率",f"{bt_res[chr(39)+chr(112)+chr(108)+chr(117)+chr(115)+chr(95)+chr(114)+chr(97)+chr(116)+chr(101)+chr(39)]:.1f}%")
-        st.write(f"・**🟢 ちょうどいい・上昇初期** の+5%急騰率：**{bt_res[chr(39)+chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(115)+chr(114)+chr(39)]:.1f}%**（対象 {bt_res[chr(39)+chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(110)+chr(39)]}件）　／　**🚀 まだ間に合う・波乗り中** の+5%急騰率：**{bt_res[chr(39)+chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(115)+chr(114)+chr(39)]:.1f}%**（対象 {bt_res[chr(39)+chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(110)+chr(39)]}件）")
+        cb1.metric("🔥 +5%以上 急騰達成率",f"{bt_res[chr(115)+chr(117)+chr(114)+chr(103)+chr(101)+chr(95)+chr(114)+chr(97)+chr(116)+chr(101)]:.1f}%",f"対象 {bt_res[chr(116)+chr(111)+chr(116)+chr(97)+chr(108)]}件")
+        cb2.metric("📈 1週間以内の最高上昇平均",f"{bt_res[chr(97)+chr(118)+chr(103)+chr(95)+chr(109)+chr(97)+chr(120)]:+.2f}%")
+        cb3.metric("🔴 一度でもプラス圏になった確率",f"{bt_res[chr(112)+chr(108)+chr(117)+chr(115)+chr(95)+chr(114)+chr(97)+chr(116)+chr(101)]:.1f}%")
+        st.write(f"・**🟢 ちょうどいい・上昇初期** の+5%急騰率：**{bt_res[chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(115)+chr(114)]:.1f}%**（対象 {bt_res[chr(105)+chr(110)+chr(105)+chr(116)+chr(95)+chr(110)]}件）　／　**🚀 まだ間に合う・波乗り中** の+5%急騰率：**{bt_res[chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(115)+chr(114)]:.1f}%**（対象 {bt_res[chr(114)+chr(105)+chr(100)+chr(101)+chr(95)+chr(110)]}件）")
     np_sec("分析面・答え合わせ","過去TOP10銘柄の短期〜長期 成績検証（翌日・1ヶ月・3ヶ月・半年・9ヶ月・1年）")
     all_dates_sorted=sorted(df["日付"].unique())
     if selected_date in all_dates_sorted:
@@ -324,7 +324,7 @@ with p_m4:
                     avg_r=df_r["騰落率(%)"].mean()
                     win_r=int(df_r["騰落率(%)"].gt(0).sum())
                     best_r=df_r.loc[df_r["騰落率(%)"].idxmax()]
-                    st.write(f"📌 基準日：**{past_d}** → 発行日：**{selected_date}** ｜ 平均騰落率：**{avg_r:+.2f}%** ｜ 勝率：**{win_r}/{len(df_r)}勝** ｜ 最高：**{best_r[chr(39)+chr(24403)+chr(26178)+chr(12398)+chr(84)+chr(79)+chr(80)+chr(49)+chr(48)+chr(37528)+chr(26564)+chr(39)]}（{best_r[chr(39)+chr(39472)+chr(33853)+chr(29575)+chr(40)+chr(37)+chr(41)+chr(39)]:+.2f}%）**")
+                    st.write(f"📌 基準日：**{past_d}** → 発行日：**{selected_date}** ｜ 平均騰落率：**{avg_r:+.2f}%** ｜ 勝率：**{win_r}/{len(df_r)}勝** ｜ 最高：**{best_r[chr(24403)+chr(26178)+chr(12398)+chr(84)+chr(79)+chr(80)+chr(49)+chr(48)+chr(37528)+chr(26564)]}（{best_r[chr(39472)+chr(33853)+chr(29575)+chr(40)+chr(37)+chr(41)]:+.2f}%）**")
                     st.dataframe(df_r.style.map(lambda v:"color: #dc2626; font-weight: bold;" if v.__gt__(0) else ("color: #2563eb; font-weight: bold;" if v.__lt__(0) else ""),subset=["騰落率(%)"]).format({"騰落率(%)":"{:+,.2f}%"}),width="stretch",hide_index=True)
     np_sec("分析面・類似相場","過去の類似気象パターン検索 ＆ 翌日急騰銘柄（過去20年・5,211日分対応）")
     if selected_date in piv.index and len(piv).__gt__(2):
@@ -378,7 +378,7 @@ with p_m5:
             sub_i2=idf[idf["区分"]=="IPO予定・速報"]
             if not sub_i2.empty:
                 for _,ir in sub_i2.iterrows():
-                    st.markdown(f"- [{ir[chr(39)+chr(37528)+chr(26564)+chr(12539)+chr(12479)+chr(12452)+chr(12488)+chr(12523)+chr(39)]}]({ir[chr(39)+chr(35443)+chr(32048)+chr(39)]})")
+                    st.markdown(f"- [{ir[chr(37528)+chr(26564)+chr(12539)+chr(12479)+chr(12452)+chr(12488)+chr(12523)]}]({ir[chr(35443)+chr(32048)]})")
             else:
                 st.caption("直近の新規公開ニュースを取得待ちです。")
     else:
@@ -393,4 +393,4 @@ with p_m5:
                 with ncols[idx]:
                     st.markdown(f"**{cat}**")
                     for _,r in day_news[day_news["カテゴリ"]==cat].iterrows():
-                        st.markdown(f"- [{r[chr(39)+chr(12479)+chr(12452)+chr(12488)+chr(12523)+chr(39)]}]({r[chr(39)+chr(12522)+chr(12531)+chr(12463)+chr(39)]})")
+                        st.markdown(f"- [{r[chr(12479)+chr(12452)+chr(12488)+chr(12523)]}]({r[chr(12522)+chr(12531)+chr(12463)]})")
