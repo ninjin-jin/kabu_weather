@@ -231,10 +231,10 @@ with p_m1:
     lead_h=f"米半導体{s_val:+.2f}%、日本ハイテクに{wind_dir} ― 資金は『{top_s_name}』へ集中"
     lead_b=f"外部環境では米国半導体指数（SOXX）が昨日比{s_val:+.2f}%、ドル円は{fx_val:.2f}円で推移。個別銘柄では『{top_t_name}』が先週比{top_t_w:+.2f}%と最も強い資金流入を集め、業種別では『{top_s_name}』（先週比{top_s_w:+.2f}%）が相場を牽引している。"
     st.markdown(f"""<div class=np-lead><div class=np-lead-h>【一面トップ】{lead_h}</div><div class=np-lead-b>{lead_b}</div></div>""",unsafe_allow_html=True)
-    np_sec("一面・注目株","追い風・重要度 TOP5（タップで作戦記事を展開）")
-    render_2row_table(top10.head(5),"#fef2f2")
-    np_sec("一面・警戒欄","向かい風・警戒 WORST5（タップで警戒記事を展開）")
-    render_2row_table(bot10.head(5),"#eff6ff")
+    np_sec("一面・注目株","追い風・重要度 TOP10（タップで作戦記事を展開）")
+    render_2row_table(top10,"#fef2f2")
+    np_sec("一面・警戒欄","向かい風・警戒 WORST10（タップで警戒記事を展開）")
+    render_2row_table(bot10,"#eff6ff")
     np_sec("一面・総合速報","本日の重要マーケットニュース（各分野ヘッドライン）")
     if os.path.exists(NEWS_PATH):
         ndf=pd.read_csv(NEWS_PATH)
