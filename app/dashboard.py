@@ -293,7 +293,7 @@ if True:
     pk=rank_df[(rank_df["合致スコア"]>=70)&(rank_df["タイミング"].str.contains("上昇初期|波乗り中",na=False))].copy()
     if len(pk)>0:
         st.success(f"【参考目安】条件を満たす候補が {len(pk)} 銘柄あります（高値づかみ警戒銘柄は除外済み）")
-        st.dataframe(pk[["タイミング","合致スコア","対象銘柄・業種","終値(円)","昨日比(%)","先週比(%)","明日の作戦メモ"]],width="stretch",hide_index=True)
+        render_2row_table(pk,"#f0fdf4")
     else:
         st.info("【参考目安】本日、スコア70点以上かつタイミング良好（上昇初期・波乗り中）の候補はありません。無理に動かず様子見が合理的です。")
     np_sec("結論①・注目候補","明日の注目候補 TOP10（タップで理由を展開）")

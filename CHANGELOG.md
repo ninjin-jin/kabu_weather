@@ -154,3 +154,4 @@
   - Enhanced typography hierarchy (font sizes, weights, and contrast) across dashboard.py.
   - Separated muted small labels from bold headlines and enlarged 5-column header text to 13px in app/dashboard.py.
   - Simplified borders across dashboard.py, keeping double-line strictly under the masthead.
+  - Replaced horizontal-scrolling dataframe in today conclusion section with full-width 2-row table to eliminate text truncation.
