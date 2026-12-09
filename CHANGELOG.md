@@ -189,3 +189,8 @@
 - `app/exp_step1c_eval.py` にて2022–2026未知テストの年別推移・60日ブロックブートストラップ1,000回95%CI・Phase 5行動別期待値AB比較を実施（`data/external/step1c_final_report.json`）。
 - `T3_Risk_Once`（短期20日下落警戒-5%以下）は `F8` 追加で全5年間の的中率が向上し、ブロックブートストラップ勝率100.0%（PR-AUC差分 95%CI `[+0.0148, +0.0318]`、上位10%的中率差分 `[+1.76%, +4.47%]`）を達成。一方、`T1_Once` と `Ret20_10` は有意差なしのため現行25特徴量を据え置き。
 - A案承認に基づき変更前バックアップ（`backups/prod_before_f8_20261209/`）保全の上、本番推論・検証エンジン `app/prod_prob_eval.py` を実装。`T3_Risk_Once` のみ29特徴量、`T1_Once`・`Ret20_10` は25特徴量を維持し、全220銘柄推論（`data/external/prod_latest_probs.csv`）および全7項目検証（`data/external/prod_f8_verification.json`）に完全合格。
+
+## [2026-12-09 17:45] Step 2完了 本番監視・20営業日後実績照合・異常検知・月次/年次集計（app/prod_monitor.py）実装
+- 既存予測ロジック（`app/prod_prob_eval.py`）や日次バッチには手を触れず、外側から日次記録・20営業日後照合・異常検知を行う `app/prod_monitor.py` を新規作成（変更前バックアップ `backups/prod_monitor_before_agg_20261209.py` 保全）。
+- 評価済みデータ（20営業日経過後）のみを対象に、予測日ベース（`overall`・`YYYY-MM` 月次・`YYYY` 年次）で TP/FP/FN/TN、的中率（Precision）、見逃し率（FNR）、誤警戒率（FDR）、再現率（Recall）および母数・評価不能フラグ・サンプル不足注意を出力。
+- 合成データ手計算照合・分母0（null処理）・未評価除外・期間合計一致・冪等性・本番JSON互換性の全6項目テスト（`ALL_6_TESTS_PASS`）および初回稼働（2026-12-09、status: OK）を確認。

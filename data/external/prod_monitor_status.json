@@ -1,0 +1,24 @@
+{
+  "latest_date": "2026-12-09",
+  "status": "OK",
+  "anomalies": [],
+  "daily_summary": {
+    "日付": "2026-12-09",
+    "n_stocks": 220,
+    "top10_count": 22,
+    "top10_cut": 0.45019011852591895,
+    "t3_mean": 0.4186836834498506,
+    "t3_std": 0.023844920058030038,
+    "f8_cs1": 0.01774173401742013,
+    "f8_iqr20": 0.07755282373726793,
+    "f8_mvol": 0.024501432332586642,
+    "f8_vreg": 0.027607809498902736
+  },
+  "evaluation": {
+    "resolved_dates": 0,
+    "pending_dates": 1,
+    "overall": null,
+    "monthly": {},
+    "yearly": {}
+  }
+}
